@@ -1,0 +1,11 @@
+{
+  "digest": "ghcr.io/smolquery/smolquery@sha256:176854e5e3fc75049ab234b2294d67714e43269c31d87f6c47603e63456dc577",
+  "id": "2026-11-25T215403Z_9192f10",
+  "image": "ghcr.io/smolquery/smolquery:sha-9192f10807e9115008d020f18eb5ee715790ced9",
+  "published_at": "2026-11-25T21:54:03Z",
+  "run_url": "https://github.com/smolquery/bench-matrix/actions/runs/45706453680",
+  "runner": "GitHub Actions 1000002153 (linux/amd64, 4 vCPU, 16 GiB)",
+  "sha": "9192f10807e9115008d020f18eb5ee715790ced9",
+  "subject": "Bump to 0.29.4",
+  "trigger": "repository_dispatch"
+}
