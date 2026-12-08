@@ -75,6 +75,14 @@ func (c container) cpuSeconds() float64 {
 	return float64(usec) / 1e6
 }
 
+func totalCPU(containers []container) float64 {
+	total := 0.0
+	for _, c := range containers {
+		total += c.cpuSeconds()
+	}
+	return total
+}
+
 func startSampler(containers []container) *sampler {
 	s := &sampler{
 		containers: containers,

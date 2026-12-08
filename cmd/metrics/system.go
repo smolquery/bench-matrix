@@ -233,7 +233,7 @@ func (s *system) sql(query string, trace bool) (sqlAnswer, error) {
 	if err := json.Unmarshal(raw, &parsed); err != nil {
 		return parsed, err
 	}
-	if parsed.Job.Statistics == nil {
+	if parsed.Job.Statistics == nil && !trace {
 		return parsed, fmt.Errorf("no statistics in the answer")
 	}
 	return parsed, nil

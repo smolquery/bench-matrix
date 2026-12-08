@@ -29,6 +29,7 @@ type benchRun struct {
 	query    map[string]*queryResult
 	verdicts map[string]*verdict
 	disk     map[string]map[string]int64
+	cpuModel string
 }
 
 func runReport(args []string) {
@@ -64,6 +65,7 @@ func readRun(dir string) *benchRun {
 	if err := readJSON(filepath.Join(dir, "manifest.json"), &r.manifest); err != nil {
 		fatalf("%v", err)
 	}
+	r.cpuModel = cpuModel(filepath.Join(dir, "machine.txt"))
 	truth, err := readAnswers(filepath.Join(dir, "truth.json.gz"))
 	if err != nil {
 		fatalf("%v", err)
@@ -185,6 +187,9 @@ func render(runs []*benchRun) string {
 			line("- %s: `%s`", name, l.Version)
 		}
 	}
+	for _, r := range runs {
+		line("- runner %s: %s", filepath.Base(r.dir), r.cpuModel)
+	}
 	if len(runs) > 1 {
 		line("\nEach cell is the median of %d runs, each on its own runner, with the lowest and the highest in brackets.", len(runs))
 	}
@@ -261,6 +266,7 @@ func render(runs []*benchRun) string {
 	})
 	row("files or parts", "%.0f", of(func(l *loadResult) float64 { return float64(l.Storage.Files) }))
 	row("server CPU for the load and the background work, s", "%.1f", of(func(l *loadResult) float64 { return sumCPU(l.Usage) }))
+	row("server CPU while the load runs, s", "%.1f", of(func(l *loadResult) float64 { return l.LoadCPUSeconds }))
 	row("load tool CPU, s", "%.1f", of(func(l *loadResult) float64 { return l.ClientCPUSeconds }))
 	row("peak memory in the load, GiB", "%.2f", of(func(l *loadResult) float64 { return float64(l.Usage.PeakAnonBytes[l.System]) / gib }))
 	row("peak memory in the load with Postgres and RustFS, GiB", "%.2f", of(func(l *loadResult) float64 { return float64(l.Usage.PeakAnonSumBytes) / gib }))
@@ -336,39 +342,110 @@ func renderPhases(line func(string, ...any), runs []*benchRun) {
 			spread(cells["evaluate"], "%.2f"), spread(cells["job"], "%.1f"))
 	}
 
-	spans := map[string][]float64{}
-	var walls, jobs, files, scanned []float64
+	renderCPU(line, runs)
+	renderTraces(line, runs)
+	renderLoadPhases(line, runs)
+}
+
+func cpuModel(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "unknown"
+	}
+	for line := range strings.SplitSeq(string(data), "\n") {
+		if name, value, found := strings.Cut(line, ":"); found && strings.TrimSpace(name) == "Model name" {
+			return strings.TrimSpace(value)
+		}
+	}
+	return "unknown"
+}
+
+func renderCPU(line func(string, ...any), runs []*benchRun) {
+	line("\n### Server CPU for each query, ms\n")
+	line("All containers of the system, from their cgroups.\n")
+	line("| query | smolquery, 1 worker | VictoriaMetrics, 1 worker | smolquery, 4 workers | VictoriaMetrics, 4 workers |")
+	line("|---|---:|---:|---:|---:|")
+	for _, kind := range queryTypes {
+		var cells []string
+		for _, workers := range []int{1, 4} {
+			for _, name := range systems {
+				var values []float64
+				for _, r := range runs {
+					if p, ok := r.pass(name, kind, workers); ok && p.ServerCPUSec > 0 {
+						values = append(values, p.ServerCPUSec*1000/float64(p.Latency.N))
+					}
+				}
+				cells = append(cells, spread(values, "%.1f"))
+			}
+		}
+		line("| %s | %s |", kind, strings.Join(cells, " | "))
+	}
+}
+
+func renderTraces(line func(string, ...any), runs []*benchRun) {
+	var names []string
+	values := map[string]map[string][]float64{}
 	for _, r := range runs {
 		q := r.query["smolquery"]
-		if q == nil || q.Trace == nil || q.Trace.N == 0 {
+		if q == nil {
 			continue
 		}
-		walls = append(walls, q.Trace.WallMs)
-		jobs = append(jobs, q.Trace.JobMs)
-		files = append(files, float64(q.Trace.Sealed.FilesTotal))
-		scanned = append(scanned, float64(q.Trace.Sealed.FilesScanned))
-		for name, value := range q.Trace.SpanMs {
-			spans[name] = append(spans[name], value)
+		for _, t := range q.Traces {
+			if t.N == 0 {
+				continue
+			}
+			if values[t.Name] == nil {
+				values[t.Name] = map[string][]float64{}
+				names = append(names, t.Name)
+			}
+			cells := values[t.Name]
+			cells["request"] = append(cells["request"], t.WallMs)
+			cells["job"] = append(cells["job"], t.JobMs)
+			for name, value := range t.SpanMs {
+				cells[name] = append(cells[name], value)
+			}
 		}
 	}
-	if len(walls) == 0 {
-		line("\nNo trace of the SQL job.")
+	if len(names) == 0 {
 		return
 	}
-	line("\nThe same data as `single-groupby-1-1-1`, as a SQL query on the API with a trace. The SQL is close to what the edge sends, but not equal. Median of 20 queries. Spans can overlap.\n")
-	line("| span | ms |")
-	line("|---|---:|")
-	line("| request | %s |", spread(walls, "%.1f"))
-	line("| job | %s |", spread(jobs, "%.1f"))
-	names := make([]string, 0, len(spans))
-	for name := range spans {
-		names = append(names, name)
-	}
-	sort.Slice(names, func(i, j int) bool { return percentile(spans[names[i]], 50) > percentile(spans[names[j]], 50) })
+	line("\n### Traces of small SQL queries in smolquery, ms\n")
+	line("SQL on the API, close to what the edge sends for `single-groupby-1-1-1`, but not equal. Each run gives the median of 20 queries. The last row waits 3 s before each query.\n")
+	line("| reads | request | job | statements (prepare the engine) | execute |")
+	line("|---|---:|---:|---:|---:|")
 	for _, name := range names {
-		line("| %s | %s |", name, spread(spans[name], "%.1f"))
+		v := values[name]
+		line("| %s | %s | %s | %s | %s |", name, spread(v["request"], "%.1f"), spread(v["job"], "%.1f"),
+			spread(v["statements"], "%.1f"), spread(v["execute"], "%.1f"))
 	}
-	line("\nSealed files: %s in the table, %s read by the query.", spread(files, "%.0f"), spread(scanned, "%.0f"))
+}
+
+func renderLoadPhases(line func(string, ...any), runs []*benchRun) {
+	values := map[string][]float64{}
+	for _, r := range runs {
+		if l := r.load["smolquery"]; l != nil {
+			for key, value := range l.Phases {
+				if strings.Contains(key, "microseconds_total") {
+					values[key] = append(values[key], value/1e6)
+				}
+			}
+		}
+	}
+	if len(values) == 0 {
+		return
+	}
+	line("\n### Where the time goes in the smolquery load, s\n")
+	line("The node's own counters, summed over all requests. The requests run 8 at a time, so a sum can be larger than the load time.\n")
+	line("| counter | s |")
+	line("|---|---:|")
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		line("| `%s` | %s |", key, spread(values[key], "%.1f"))
+	}
 }
 
 func sumSeries(m manifest) int64 {

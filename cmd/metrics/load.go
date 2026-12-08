@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -40,31 +41,33 @@ type totalsCheck struct {
 }
 
 type loadResult struct {
-	System            string         `json:"system"`
-	Version           string         `json:"version"`
-	StartedAt         time.Time      `json:"started_at"`
-	Workers           int            `json:"workers"`
-	SamplesSent       int64          `json:"samples_sent"`
-	SamplesAccepted   int64          `json:"samples_accepted"`
-	Statuses          map[string]int `json:"statuses"`
-	RetriesBusy       int64          `json:"retries_busy"`
-	RetriesOther      int64          `json:"retries_other"`
-	LoadSeconds       float64        `json:"load_s"`
-	SamplesPerSecond  float64        `json:"samples_per_s"`
-	ClientCPUSeconds  float64        `json:"client_cpu_s"`
-	Request           latencies      `json:"request"`
-	NewSeriesSeconds  float64        `json:"new_series_queryable_s"`
-	MarkerSeconds     float64        `json:"marker_queryable_s"`
-	CountedSeconds    float64        `json:"all_samples_counted_s"`
-	AfterLoad         totalsCheck    `json:"after_load"`
-	SettleSeconds     float64        `json:"settle_s"`
-	SettleLeft        int64          `json:"settle_left"`
-	AfterSettle       totalsCheck    `json:"after_settle"`
-	Storage           storage        `json:"storage"`
-	BytesPerSample    float64        `json:"bytes_per_sample"`
-	Usage             usage          `json:"usage"`
-	BodiesSHA256      string         `json:"bodies_sha256"`
-	SettleLimitPassed bool           `json:"settle_limit_passed"`
+	System            string             `json:"system"`
+	Version           string             `json:"version"`
+	StartedAt         time.Time          `json:"started_at"`
+	Workers           int                `json:"workers"`
+	SamplesSent       int64              `json:"samples_sent"`
+	SamplesAccepted   int64              `json:"samples_accepted"`
+	Statuses          map[string]int     `json:"statuses"`
+	RetriesBusy       int64              `json:"retries_busy"`
+	RetriesOther      int64              `json:"retries_other"`
+	LoadSeconds       float64            `json:"load_s"`
+	SamplesPerSecond  float64            `json:"samples_per_s"`
+	ClientCPUSeconds  float64            `json:"client_cpu_s"`
+	Request           latencies          `json:"request"`
+	NewSeriesSeconds  float64            `json:"new_series_queryable_s"`
+	MarkerSeconds     float64            `json:"marker_queryable_s"`
+	CountedSeconds    float64            `json:"all_samples_counted_s"`
+	AfterLoad         totalsCheck        `json:"after_load"`
+	SettleSeconds     float64            `json:"settle_s"`
+	SettleLeft        int64              `json:"settle_left"`
+	AfterSettle       totalsCheck        `json:"after_settle"`
+	Storage           storage            `json:"storage"`
+	BytesPerSample    float64            `json:"bytes_per_sample"`
+	Usage             usage              `json:"usage"`
+	LoadCPUSeconds    float64            `json:"load_server_cpu_s"`
+	Phases            map[string]float64 `json:"phases_total"`
+	BodiesSHA256      string             `json:"bodies_sha256"`
+	SettleLimitPassed bool               `json:"settle_limit_passed"`
 }
 
 func percentile(sorted []float64, p float64) float64 {
@@ -121,9 +124,15 @@ func runLoad(args []string) {
 		System: *name, Version: s.version(), StartedAt: time.Now().UTC(), Workers: *workers,
 		SamplesSent: m.Samples, Statuses: map[string]int{}, BodiesSHA256: m.SHA256,
 	}
-	sampler := startSampler(findContainers(*containers))
+	measured := findContainers(*containers)
+	sampler := startSampler(measured)
 	r.NewSeriesSeconds = waitMarker(s, 1, m.FirstMs, time.Now())
+	before, _ := s.scrape()
+	cpu := totalCPU(measured)
 	lastAck := sendAll(s, bodies, m, *workers, &r)
+	r.LoadCPUSeconds = totalCPU(measured) - cpu
+	after, _ := s.scrape()
+	r.Phases = loadDeltas(before, after)
 	log.Printf("load: %s took %d samples in %.1f s, %.0f/s, %d busy retries, %d other retries",
 		*name, r.SamplesAccepted, r.LoadSeconds, r.SamplesPerSecond, r.RetriesBusy, r.RetriesOther)
 
@@ -291,4 +300,21 @@ func checkTotals(s *system, m manifest) totalsCheck {
 		}
 	}
 	return check
+}
+
+func loadDeltas(before, after map[string]float64) map[string]float64 {
+	out := map[string]float64{}
+	for key, value := range after {
+		if strings.Contains(key, "_bucket{") {
+			continue
+		}
+		for _, prefix := range []string{
+			"smolquery_victoriametrics_", "smolquery_ingest_", "smolquery_buffer_", "smolquery_seal_", "smolquery_compaction",
+		} {
+			if delta := value - before[key]; strings.HasPrefix(key, prefix) && delta != 0 {
+				out[key] = delta
+			}
+		}
+	}
+	return out
 }
