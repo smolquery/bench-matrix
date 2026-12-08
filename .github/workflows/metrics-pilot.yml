@@ -1,0 +1,114 @@
+name: Metrics pilot
+
+on:
+  push:
+    branches: [metrics-pilot]
+    paths: [suites/tsbs/pilot-run.txt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metrics-pilot
+  cancel-in-progress: false
+
+env:
+  SMOLQUERY_IMAGE: ghcr.io/smolquery/smolquery:sha-9192f10807e9115008d020f18eb5ee715790ced9@sha256:176854e5e3fc75049ab234b2294d67714e43269c31d87f6c47603e63456dc577
+
+jobs:
+  bench:
+    name: Repeat ${{ matrix.repeat }}, ${{ matrix.first }} first
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {repeat: 1, first: smolquery, second: victoriametrics}
+          - {repeat: 2, first: victoriametrics, second: smolquery}
+          - {repeat: 3, first: smolquery, second: victoriametrics}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.26.8
+          cache: false
+
+      - name: Test and build the tool
+        run: |
+          go vet ./cmd/metrics
+          go test ./cmd/metrics
+          go build -o bin/metrics ./cmd/metrics
+
+      - name: Generate and encode the data
+        run: |
+          mkdir -p out
+          { lscpu | grep -E 'Model name|^CPU\(s\)|L3'; free -m; df -h /; uname -r; docker version --format '{{.Server.Version}}'; } | tee out/machine.txt
+          scripts/metrics-fetch.sh
+
+      - name: Bench ${{ matrix.first }}
+        id: first
+        continue-on-error: true
+        run: scripts/metrics.sh ${{ matrix.first }}
+
+      - name: Bench ${{ matrix.second }}
+        id: second
+        continue-on-error: true
+        run: scripts/metrics.sh ${{ matrix.second }}
+
+      - name: Compare and report
+        if: always()
+        run: |
+          code=0
+          bin/metrics report -out out/report.md -verdicts out/verdicts.json out || code=$?
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: metrics-pilot-${{ matrix.repeat }}
+          path: out/
+          retention-days: 30
+
+      - name: Fail when a bench failed
+        if: steps.first.outcome == 'failure' || steps.second.outcome == 'failure'
+        run: exit 1
+
+  summary:
+    name: Spread of the repeats
+    needs: bench
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.26.8
+          cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: metrics-pilot-*
+          path: runs
+
+      - name: Report
+        run: |
+          code=0
+          go run ./cmd/metrics report -out report.md runs/* || code=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: metrics-report
+          path: report.md
+          retention-days: 30
