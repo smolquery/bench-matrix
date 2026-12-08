@@ -266,7 +266,9 @@ func render(runs []*benchRun) string {
 	})
 	row("files or parts", "%.0f", of(func(l *loadResult) float64 { return float64(l.Storage.Files) }))
 	row("server CPU for the load and the background work, s", "%.1f", of(func(l *loadResult) float64 { return sumCPU(l.Usage) }))
-	row("server CPU while the load runs, s", "%.1f", of(func(l *loadResult) float64 { return l.LoadCPUSeconds }))
+	row("server CPU while the load runs, s", "%.1f", func(_ *benchRun, l *loadResult) (float64, bool) {
+		return l.LoadCPUSeconds, l.LoadCPUSeconds > 0
+	})
 	row("load tool CPU, s", "%.1f", of(func(l *loadResult) float64 { return l.ClientCPUSeconds }))
 	row("peak memory in the load, GiB", "%.2f", of(func(l *loadResult) float64 { return float64(l.Usage.PeakAnonBytes[l.System]) / gib }))
 	row("peak memory in the load with Postgres and RustFS, GiB", "%.2f", of(func(l *loadResult) float64 { return float64(l.Usage.PeakAnonSumBytes) / gib }))
