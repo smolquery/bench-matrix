@@ -1,0 +1,40 @@
+{
+  "config": {
+    "batch_bytes": 24000000,
+    "duckdb_threads": 1,
+    "partitions": 0,
+    "pipelines": 2,
+    "workers": 8
+  },
+  "files": 10,
+  "hot_files_left": 0,
+  "ingest": {
+    "data_sent_mib": 22004.483841896057,
+    "duration_s": 124.792996235,
+    "latency_ms": {
+      "max": 1635.978,
+      "p50": 780.9555,
+      "p90": 1109.102,
+      "p99": 1344.52392
+    },
+    "mib_per_s": 176.32787500717592,
+    "requests": 968,
+    "responses": {
+      "200": 968
+    },
+    "retries_429": 0,
+    "retries_other": 0,
+    "rows_accepted": 10000000,
+    "rows_failed": 0,
+    "rows_per_s": 80132.70216838784,
+    "rows_read": 10000000,
+    "rows_rejected": 0
+  },
+  "rows_counted": 10000000,
+  "rows_expected": 10000000,
+  "seal_s": 0.004653656,
+  "system": "clickhouse",
+  "table": "hits",
+  "total_s": 124.797649891,
+  "version": "26.10.2.103"
+}
