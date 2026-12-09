@@ -179,7 +179,7 @@ func render(runs []*benchRun) string {
 	line := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
 	m := runs[0].manifest
 
-	line("## Metrics pilot: smolquery against VictoriaMetrics\n")
+	line("## Metrics suite: smolquery against VictoriaMetrics\n")
 	line("TSBS `cpu-only`: %d samples, %d series, %d remote write bodies, sha256 `%s`.\n",
 		m.Samples, sumSeries(m), m.Bodies, m.SHA256)
 	for _, name := range systems {
@@ -187,8 +187,12 @@ func render(runs []*benchRun) string {
 			line("- %s: `%s`", name, l.Version)
 		}
 	}
-	for _, r := range runs {
-		line("- runner %s: %s", filepath.Base(r.dir), r.cpuModel)
+	if len(runs) == 1 {
+		line("- CPU: %s", runs[0].cpuModel)
+	} else {
+		for _, r := range runs {
+			line("- runner %s: %s", filepath.Base(r.dir), r.cpuModel)
+		}
 	}
 	if len(runs) > 1 {
 		line("\nEach cell is the median of %d runs, each on its own runner, with the lowest and the highest in brackets.", len(runs))

@@ -1,4 +1,4 @@
-// metrics runs the metrics pilot: smolquery against VictoriaMetrics on the
+// metrics runs the metrics suite: smolquery against VictoriaMetrics on the
 // TSBS cpu-only workload (PL-82, T-772). The remote write encoder, the retry
 // rules and the canonical answers come from smolquery/random-bench,
 // tools/tsbsrw and tools/tsbsdigest at 788228a.
@@ -27,13 +27,15 @@ func main() {
 		runQuery(args)
 	case "report":
 		runReport(args)
+	case "publish":
+		runPublish(args)
 	default:
 		help()
 	}
 }
 
 func help() {
-	fmt.Fprintln(os.Stderr, "usage: metrics queries|encode|load|query|report [flags]")
+	fmt.Fprintln(os.Stderr, "usage: metrics queries|encode|load|query|report|publish [flags]")
 	os.Exit(2)
 }
 
