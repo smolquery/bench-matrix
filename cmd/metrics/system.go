@@ -20,6 +20,7 @@ const (
 	internalSecret = "bench-internal"
 	settlePoll     = time.Second
 	quietPolls     = 3
+	unsealedGauge  = "smolquery_buffer_unsealed_entries"
 )
 
 type system struct {
@@ -239,29 +240,49 @@ func (s *system) sql(query string, trace bool) (sqlAnswer, error) {
 	return parsed, nil
 }
 
-func (s *system) busy() (int64, error) {
-	if s.name == "smolquery" {
-		a, err := s.sql("SELECT count(*) AS n FROM metrics.samples WHERE value < 0", false)
-		if err != nil {
-			return 0, err
-		}
-		return a.Job.Statistics.Hot.FilesTotal, nil
-	}
+// busy is the background work left: unsealed micro-segments for smolquery,
+// active merges and in-memory parts for VictoriaMetrics. Both come from
+// /metrics, which costs the system almost nothing. A smolquery image without
+// the smolquery_buffer_unsealed_entries gauge falls back to a SQL query that
+// reads the hot files, which costs smolquery CPU. The source tells which.
+func (s *system) busy() (left int64, source string, err error) {
 	values, err := s.scrape()
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
-	var left int64
+	if s.name == "smolquery" {
+		if n, ok := gauge(values, unsealedGauge); ok {
+			return n, "metrics", nil
+		}
+		a, err := s.sql("SELECT count(*) AS n FROM metrics.samples WHERE value < 0", false)
+		if err != nil {
+			return 0, "sql", err
+		}
+		return a.Job.Statistics.Hot.FilesTotal, "sql", nil
+	}
 	for key, value := range values {
 		if strings.HasPrefix(key, "vm_active_merges{") ||
 			strings.HasPrefix(key, "vm_data_size_bytes{") && strings.Contains(key, "inmemory") {
 			left += int64(value)
 		}
 	}
-	return left, nil
+	return left, "metrics", nil
 }
 
-func (s *system) settle(since time.Time, limit time.Duration) (int64, float64) {
+// gauge is the sum of all series of the metric name, and whether any exists.
+func gauge(values map[string]float64, name string) (int64, bool) {
+	var sum float64
+	found := false
+	for key, value := range values {
+		if key == name || strings.HasPrefix(key, name+"{") {
+			sum += value
+			found = true
+		}
+	}
+	return int64(sum), found
+}
+
+func (s *system) settle(since time.Time, limit time.Duration) (left int64, seconds float64, source string) {
 	if s.name == "victoriametrics" {
 		if status, _, err := s.get(s.edge + "/internal/force_flush"); err != nil || status/100 != 2 {
 			log.Printf("settle: force flush: HTTP %d %v", status, err)
@@ -270,21 +291,24 @@ func (s *system) settle(since time.Time, limit time.Duration) (int64, float64) {
 	lastBusy := time.Now()
 	left, quiet := int64(-1), 0
 	for time.Since(since) < limit {
-		n, err := s.busy()
+		n, from, err := s.busy()
+		if from != "" {
+			source = from
+		}
 		if err != nil {
 			log.Printf("settle: %v", err)
 		}
 		if err == nil && n == 0 {
 			left = 0
 			if quiet++; quiet == quietPolls {
-				return 0, lastBusy.Sub(since).Seconds()
+				return 0, lastBusy.Sub(since).Seconds(), source
 			}
 		} else {
 			left, quiet, lastBusy = n, 0, time.Now()
 		}
 		time.Sleep(settlePoll)
 	}
-	return left, time.Since(since).Seconds()
+	return left, time.Since(since).Seconds(), source
 }
 
 func (s *system) stored() (storage, error) {
