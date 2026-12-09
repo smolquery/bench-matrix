@@ -57,9 +57,9 @@ type loadResult struct {
 	NewSeriesSeconds  float64            `json:"new_series_queryable_s"`
 	MarkerSeconds     float64            `json:"marker_queryable_s"`
 	CountedSeconds    float64            `json:"all_samples_counted_s"`
-	AfterLoad         totalsCheck        `json:"after_load"`
 	SettleSeconds     float64            `json:"settle_s"`
 	SettleLeft        int64              `json:"settle_left"`
+	SettleSource      string             `json:"settle_source"`
 	AfterSettle       totalsCheck        `json:"after_settle"`
 	Storage           storage            `json:"storage"`
 	BytesPerSample    float64            `json:"bytes_per_sample"`
@@ -137,14 +137,13 @@ func runLoad(args []string) {
 		*name, r.SamplesAccepted, r.LoadSeconds, r.SamplesPerSecond, r.RetriesBusy, r.RetriesOther)
 
 	r.MarkerSeconds = waitMarker(s, 2, m.LastMs, lastAck)
-	r.AfterLoad, r.CountedSeconds = waitTotals(s, m, lastAck, time.Minute)
-	log.Printf("load: marker after %.3f s, %d samples counted after %.1f s, exact %v",
-		r.MarkerSeconds, r.AfterLoad.Samples, r.CountedSeconds, r.AfterLoad.Exact)
+	r.CountedSeconds = waitCounted(s, m, lastAck, time.Minute)
+	log.Printf("load: marker after %.3f s, all samples counted after %.1f s", r.MarkerSeconds, r.CountedSeconds)
 
-	r.SettleLeft, r.SettleSeconds = s.settle(lastAck, *settleLimit)
+	r.SettleLeft, r.SettleSeconds, r.SettleSource = s.settle(lastAck, *settleLimit)
 	r.SettleLimitPassed = r.SettleLeft != 0
-	r.AfterSettle = checkTotals(s, m)
 	r.Usage = sampler.finish()
+	r.AfterSettle = checkTotals(s, m)
 	stored, err := s.stored()
 	if err != nil {
 		log.Printf("load: storage: %v", err)
@@ -263,18 +262,21 @@ func waitMarker(s *system, want float64, atMs int64, since time.Time) float64 {
 	return -1
 }
 
-func waitTotals(s *system, m manifest, since time.Time, limit time.Duration) (totalsCheck, float64) {
-	for {
+// waitCounted is the time from since until one query counts all samples,
+// or -1 after limit. It runs no other check, so the background work after the
+// load pays only for this query.
+func waitCounted(s *system, m manifest, since time.Time, limit time.Duration) float64 {
+	for time.Since(since) < limit {
 		got, err := s.scalar(allSamples, m.LastMs, wideStep)
 		if err != nil {
 			log.Printf("load: count: %v", err)
 		}
-		if int64(got) == m.Samples || time.Since(since) > limit {
-			counted := time.Since(since).Seconds()
-			return checkTotals(s, m), counted
+		if int64(got) == m.Samples {
+			return time.Since(since).Seconds()
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+	return -1
 }
 
 func checkTotals(s *system, m manifest) totalsCheck {
