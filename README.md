@@ -7,6 +7,11 @@ benches [ClickHouse](https://github.com/ClickHouse/ClickHouse) and
 machine. Each run commits its results to this repository, so the history stays
 in git.
 
+The same runs also bench the VictoriaMetrics edge of smolquery against
+VictoriaMetrics on a metrics workload, in a separate job on its own runner.
+`METRICS.md` describes that suite and holds its results. This file describes
+the ClickBench suite.
+
 ## What runs
 
 A run benches three systems, one at a time, in this order: smolquery,
@@ -99,12 +104,20 @@ query has no `ORDER BY` (Q18). The time formats also differ.
   sends a `repository_dispatch` (`smolquery-main`) with the commit SHA after it
   pushes the image `ghcr.io/smolquery/smolquery:sha-<sha>`. For commits up to
   `df8fe23`, the workflow uses the old name, `ghcr.io/chasers/smolquery`.
-- **Manually.** Run the `Bench` workflow with an optional `sha` input.
+- **Manually.** Run the `Bench` workflow with an optional `sha` input. The
+  `suites` input runs `all`, `clickbench` or `metrics`. A run from a branch
+  other than `main` commits no results.
 - **Daily at 06:17 UTC.** The run benches the `main` head if no run for that
   commit exists. This catches a lost dispatch.
 
-Runs queue one at a time. The runner is a GitHub-hosted `ubuntu-latest` machine
-(4 vCPU, 16 GB). Shared runners add noise, so compare trends, not single runs.
+
+A first job finds the commit and waits for its image. The ClickBench job and
+the metrics job then run in parallel, each on its own runner, so neither one
+changes the numbers of the other. Each suite checks its own history for the
+daily run.
+
+Workflow runs queue one at a time. The ClickBench runner is a GitHub-hosted
+`ubuntu-latest` machine (4 vCPU, 16 GB). Shared runners add noise, so compare trends, not single runs.
 
 ## Where the results are
 
@@ -140,10 +153,13 @@ them for a local run. If a port is in use, set `SMOLQUERY_PORT` (4000),
 | path | contents |
 |---|---|
 | `cmd/bench` | The Go harness: `bench load`, `bench query`, `bench publish`. `system.go` holds the adapter for each system. |
+| `cmd/metrics` | The Go tool of the metrics suite: `metrics encode`, `metrics load`, `metrics query`, `metrics report`, `metrics publish`. |
 | `suites/clickbench` | The smolquery table definition and queries. `clickhouse/` and `victorialogs/` hold the peer versions. |
-| `scripts` | `fetch.sh` (data and DuckDB CLI), `up.sh`, `down.sh`, `bench.sh` (one system), `run.sh` (all systems). |
+| `suites/tsbs` | The metrics suite: the MetricsQL queries and the description of the data. |
+| `scripts` | `fetch.sh` (data and DuckDB CLI), `up.sh`, `down.sh`, `bench.sh` (one system), `run.sh` (all systems). `metrics-fetch.sh` and `metrics.sh` for the metrics suite. |
 | `compose.yaml` | Postgres, RustFS, smolquery, ClickHouse and VictoriaLogs. |
-| `.github/workflows/bench.yml` | The CI workflow. |
+| `compose.metrics.yaml` | The metrics suite: smolquery settings and VictoriaMetrics. |
+| `.github/workflows/bench.yml` | The CI workflow: the ClickBench and the metrics jobs. |
 
 ## Results
 

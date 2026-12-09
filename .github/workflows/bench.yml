@@ -8,6 +8,11 @@ on:
       sha:
         description: smolquery commit to bench (default the main branch head)
         required: false
+      suites:
+        description: suites to run
+        type: choice
+        options: [all, clickbench, metrics]
+        default: all
   schedule:
     - cron: "17 6 * * *"
 
@@ -23,37 +28,54 @@ env:
   IMAGE_REPOS: ghcr.io/smolquery/smolquery ghcr.io/chasers/smolquery
 
 jobs:
-  bench:
+  target:
+    name: Commit and image
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      subject: ${{ steps.target.outputs.subject }}
+      clickbench: ${{ steps.target.outputs.clickbench }}
+      metrics: ${{ steps.target.outputs.metrics }}
+      image: ${{ steps.image.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Resolve the commit under test
         id: target
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED: ${{ github.event.client_payload.sha || inputs.sha }}
+          SUITES: ${{ inputs.suites || 'all' }}
         run: |
           ref=${REQUESTED:-main}
           sha=$(gh api "repos/smolquery/smolquery/commits/$ref" --jq .sha)
           subject=$(gh api "repos/smolquery/smolquery/commits/$sha" --jq '.commit.message | split("\n")[0]')
-          skip=false
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"sha\":\"$sha\"" results/history.jsonl 2>/dev/null; then
-            skip=true
-          fi
+          wanted() {
+            case "$SUITES" in all|"$1") ;; *) echo false; return ;; esac
+            if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"sha\":\"$sha\"" "$2" 2>/dev/null; then
+              echo false
+            else
+              echo true
+            fi
+          }
+          clickbench=$(wanted clickbench results/history.jsonl)
+          metrics=$(wanted metrics results/metrics/history.jsonl)
           {
             echo "sha=$sha"
-            echo "skip=$skip"
+            echo "clickbench=$clickbench"
+            echo "metrics=$metrics"
             echo "subject<<EOF"
             echo "$subject"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-          echo "commit $sha: $subject (skip=$skip)"
+          echo "commit $sha: $subject (clickbench=$clickbench, metrics=$metrics)"
 
       - name: Wait for the image
         id: image
-        if: steps.target.outputs.skip == 'false'
+        if: steps.target.outputs.clickbench == 'true' || steps.target.outputs.metrics == 'true'
         env:
           SHA: ${{ steps.target.outputs.sha }}
         run: |
@@ -72,13 +94,24 @@ jobs:
           echo "no image for $SHA appeared within 30 minutes"
           exit 1
 
+  bench:
+    name: ClickBench
+    needs: target
+    if: needs.target.outputs.clickbench == 'true' && needs.target.outputs.image != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SHA: ${{ needs.target.outputs.sha }}
+      SUBJECT: ${{ needs.target.outputs.subject }}
+      SMOLQUERY_IMAGE: ${{ needs.target.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        if: steps.target.outputs.skip == 'false'
         with:
           go-version-file: go.mod
 
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        if: steps.target.outputs.skip == 'false'
         with:
           path: |
             data/hits
@@ -86,53 +119,43 @@ jobs:
           key: clickbench-hits-${{ env.FILES }}-v1
 
       - name: Fetch the ClickBench data
-        if: steps.target.outputs.skip == 'false'
         run: scripts/fetch.sh
 
       - name: Build the harness
-        if: steps.target.outputs.skip == 'false'
         run: go build -o bin/bench ./cmd/bench
 
       - name: Bench smolquery
         id: smolquery
-        if: steps.target.outputs.skip == 'false'
         continue-on-error: true
-        env:
-          SMOLQUERY_IMAGE: ${{ steps.image.outputs.image }}
         run: scripts/bench.sh smolquery
 
       - name: Bench ClickHouse
         id: clickhouse
-        if: steps.target.outputs.skip == 'false'
         continue-on-error: true
-        env:
-          SMOLQUERY_IMAGE: ${{ steps.image.outputs.image }}
         run: scripts/bench.sh clickhouse
 
       - name: Bench VictoriaLogs
         id: victorialogs
-        if: steps.target.outputs.skip == 'false'
         continue-on-error: true
-        env:
-          SMOLQUERY_IMAGE: ${{ steps.image.outputs.image }}
         run: scripts/bench.sh victorialogs
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always() && steps.image.outcome == 'success'
+        if: always()
         with:
-          name: bench-${{ steps.target.outputs.sha }}
+          name: bench-${{ needs.target.outputs.sha }}
           path: out/
           retention-days: 30
 
       - name: Publish the results
-        if: always() && steps.image.outcome == 'success'
-        env:
-          SHA: ${{ steps.target.outputs.sha }}
-          SUBJECT: ${{ steps.target.outputs.subject }}
-          IMAGE: ${{ steps.image.outputs.image }}
+        if: always()
         run: |
-          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE" 2>/dev/null || true)
-          bin/bench publish -run out -sha "$SHA" -subject "$SUBJECT" -image "$IMAGE" -digest "$digest" -trigger "$GITHUB_EVENT_NAME"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$SMOLQUERY_IMAGE" 2>/dev/null || true)
+          bin/bench publish -run out -sha "$SHA" -subject "$SUBJECT" -image "$SMOLQUERY_IMAGE" -digest "$digest" -trigger "$GITHUB_EVENT_NAME"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "not on main: the results are not committed"
+            git status --short
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results README.md
@@ -147,4 +170,97 @@ jobs:
         if: steps.smolquery.outcome == 'failure' || steps.clickhouse.outcome == 'failure' || steps.victorialogs.outcome == 'failure'
         run: |
           echo "smolquery: ${{ steps.smolquery.outcome }}, clickhouse: ${{ steps.clickhouse.outcome }}, victorialogs: ${{ steps.victorialogs.outcome }}"
+          exit 1
+
+  metrics:
+    name: Metrics (VictoriaMetrics)
+    needs: target
+    if: needs.target.outputs.metrics == 'true' && needs.target.outputs.image != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SHA: ${{ needs.target.outputs.sha }}
+      SUBJECT: ${{ needs.target.outputs.subject }}
+      SMOLQUERY_IMAGE: ${{ needs.target.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Test and build the tool
+        timeout-minutes: 5
+        run: |
+          go vet ./cmd/metrics
+          go test ./cmd/metrics
+          go build -o bin/metrics ./cmd/metrics
+
+      - name: Record the machine
+        run: |
+          mkdir -p out
+          { lscpu | grep -E 'Model name|^CPU\(s\)|L3'; free -m; df -h /; uname -r; docker version --format '{{.Server.Version}}'; } | tee out/machine.txt
+          echo "CPU: $(lscpu | sed -n 's/^Model name: *//p')" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate and encode the data
+        id: data
+        timeout-minutes: 6
+        run: scripts/metrics-fetch.sh
+
+      - name: Bench smolquery
+        id: smolquery
+        timeout-minutes: 38
+        continue-on-error: true
+        run: scripts/metrics.sh smolquery
+
+      - name: Bench VictoriaMetrics
+        id: victoriametrics
+        if: always() && steps.data.outcome == 'success'
+        timeout-minutes: 6
+        continue-on-error: true
+        run: scripts/metrics.sh victoriametrics
+
+      - name: Compare and report
+        id: report
+        if: always() && steps.data.outcome == 'success'
+        continue-on-error: true
+        run: |
+          code=0
+          bin/metrics report -out out/report.md -verdicts out/verdicts.json out || code=$?
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: metrics-${{ needs.target.outputs.sha }}
+          path: out/
+          retention-days: 30
+
+      - name: Publish the results
+        if: always() && steps.data.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$SMOLQUERY_IMAGE" 2>/dev/null || true)
+          bin/metrics publish -run out -sha "$SHA" -subject "$SUBJECT" -image "$SMOLQUERY_IMAGE" -digest "$digest" -trigger "$GITHUB_EVENT_NAME"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "not on main: the results are not committed"
+            git status --short
+            sed -n '/metrics-results:start/,/metrics-results:end/p' METRICS.md >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/metrics METRICS.md
+          git commit -m "Bench metrics, smolquery ${SHA:0:7}: $SUBJECT"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Fail when a bench failed
+        if: steps.smolquery.outcome == 'failure' || steps.victoriametrics.outcome == 'failure' || steps.report.outcome == 'failure'
+        run: |
+          echo "smolquery: ${{ steps.smolquery.outcome }}, victoriametrics: ${{ steps.victoriametrics.outcome }}, report: ${{ steps.report.outcome }}"
           exit 1
