@@ -175,6 +175,8 @@ func summarizeOne(r *benchRun, name string) systemEntry {
 		s.Status = "load_failed"
 	case !l.AfterSettle.Exact:
 		s.Status = "samples_wrong"
+	case l.SettleLimitPassed:
+		s.Status = "settle_incomplete"
 	case q == nil:
 		s.Status = "query_failed"
 	case s.AnswersRight < s.Answers:

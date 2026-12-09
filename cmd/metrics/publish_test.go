@@ -81,3 +81,92 @@ func TestPercentChange(t *testing.T) {
 		}
 	}
 }
+
+func completeRun() *benchRun {
+	r := &benchRun{
+		dir:      "run",
+		load:     map[string]*loadResult{},
+		query:    map[string]*queryResult{},
+		verdicts: map[string]*verdict{},
+	}
+	for _, kind := range queryTypes {
+		r.verdicts[kind] = &verdict{Type: kind, Queries: 2, Agree: 2, RightByName: map[string]int{}}
+	}
+	for _, name := range systems {
+		r.load[name] = &loadResult{System: name, AfterSettle: totalsCheck{Exact: true}}
+		q := &queryResult{System: name}
+		for _, kind := range queryTypes {
+			r.verdicts[kind].RightByName[name] = 2
+			q.Types = append(q.Types, typeResult{Type: kind, Passes: []passResult{
+				{Workers: 1, Latency: latencies{P50: 2}}, {Workers: 4, Latency: latencies{P50: 3}},
+			}})
+		}
+		r.query[name] = q
+	}
+	return r
+}
+
+func TestRunStatus(t *testing.T) {
+	cases := []struct {
+		name   string
+		change func(r *benchRun)
+		want   string
+	}{
+		{"complete", func(*benchRun) {}, "ok"},
+		{"no load", func(r *benchRun) { delete(r.load, "smolquery") }, "load_failed"},
+		{"wrong samples", func(r *benchRun) { r.load["smolquery"].AfterSettle.Exact = false }, "samples_wrong"},
+		{"background work did not stop", func(r *benchRun) {
+			r.load["smolquery"].SettleLimitPassed = true
+			r.load["smolquery"].SettleLeft = 37
+		}, "settle_incomplete"},
+		{"no queries", func(r *benchRun) { delete(r.query, "smolquery") }, "query_failed"},
+		{"wrong answer", func(r *benchRun) { r.verdicts[smallestQuery].RightByName["smolquery"] = 1 }, "answers_wrong"},
+		{"failed query", func(r *benchRun) { r.query["smolquery"].Types[0].Passes[0].Failed = 1 }, "query_errors"},
+	}
+	for _, c := range cases {
+		r := completeRun()
+		c.change(r)
+		e := summarizeRun(r)
+		if got := e.Systems["smolquery"].Status; got != c.want {
+			t.Errorf("%s: status %q, want %q", c.name, got, c.want)
+		}
+		if got := e.Systems["victoriametrics"].Status; got != "ok" {
+			t.Errorf("%s: victoriametrics status %q, want ok", c.name, got)
+		}
+		wantRun := "ok"
+		if c.want != "ok" {
+			wantRun = "smolquery " + c.want
+		}
+		if e.Status != wantRun {
+			t.Errorf("%s: run status %q, want %q", c.name, e.Status, wantRun)
+		}
+	}
+}
+
+func TestReportFindsBackgroundWorkThatDidNotStop(t *testing.T) {
+	r := completeRun()
+	if problems := findProblems([]*benchRun{r}); len(problems) != 0 {
+		t.Fatalf("a complete run has problems: %v", problems)
+	}
+	r.load["smolquery"].SettleLimitPassed = true
+	r.load["smolquery"].SettleSeconds = 900
+	r.load["smolquery"].SettleLeft = 37
+	problems := findProblems([]*benchRun{r})
+	if len(problems) != 1 || !strings.Contains(problems[0], "did not stop its background work") {
+		t.Fatalf("problems %v", problems)
+	}
+}
+
+func TestGaugeSumsTheSeriesOfOneName(t *testing.T) {
+	values := map[string]float64{
+		"smolquery_buffer_unsealed_entries":        3,
+		"smolquery_buffer_unsealed_entries_limit":  5000,
+		`smolquery_buffer_unsealed_entries{t="a"}`: 2,
+	}
+	if n, ok := gauge(values, unsealedGauge); !ok || n != 5 {
+		t.Fatalf("gauge = %d %v, want 5", n, ok)
+	}
+	if _, ok := gauge(map[string]float64{"other": 1}, unsealedGauge); ok {
+		t.Fatal("a missing gauge was found")
+	}
+}
