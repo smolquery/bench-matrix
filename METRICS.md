@@ -35,14 +35,51 @@ The `Bench` workflow (`.github/workflows/bench.yml`) runs this suite in the
 - **On each push to smolquery `main`**, with the commit of the
   `smolquery-main` dispatch.
 - **Daily at 06:17 UTC**, for the smolquery `main` head, if this suite has no
-  run for that commit yet. ClickBench has its own check, so one suite can run
-  when the other does not.
+  good run (status `ok`) for that commit yet. A failed or cancelled run does
+  not count, so the daily run tries that commit again. ClickBench has its own
+  check, so one suite can run when the other does not.
 - **Manually**, with the `sha` input. The `suites` input runs `all`,
   `clickbench` or `metrics`. A run from a branch other than `main` commits no
   results. It writes them to the job summary.
 
 The job has a limit of 60 minutes. The smolquery bench has 38 minutes and the
 VictoriaMetrics bench has 6. In the pilot the job took 23 to 33 minutes.
+
+A cancelled run publishes nothing.
+
+## How the load is measured
+
+After the last write is acknowledged, the harness does these steps in order:
+
+1. It waits until a new sample of a known series is queryable.
+2. It runs one query that counts all samples, again and again, until the
+   count is exact. This gives "one query counts all samples after the last
+   write". smolquery usually needs one or two of these queries.
+3. It waits until the background work stops ("settle s"). It reads
+   `/metrics` once each second: `smolquery_buffer_unsealed_entries` for
+   smolquery, and the active merges and in-memory parts for VictoriaMetrics.
+   The background work has stopped after 3 polls in a row that show none.
+4. It stops the CPU and memory sampler. "Server CPU s" is the CPU of all
+   containers of the system, from before the load to this point.
+5. Only then does it run the 80 queries that check the totals and the query
+   that reads the storage size. So these checks are not in the CPU or in the
+   settle time.
+
+The two systems do not get the same treatment in step 3:
+
+- **VictoriaMetrics gets a forced flush.** The harness calls
+  `/internal/force_flush` before it polls. smolquery has no flush endpoint
+  yet, so it seals on its own schedule, and its settle time includes that
+  wait. The suite will use the smolquery endpoint when it exists.
+- **The poll can cost smolquery CPU.** A smolquery image without the
+  `smolquery_buffer_unsealed_entries` gauge falls back to a SQL query that
+  reads the hot files, once each second. That query costs smolquery CPU, and
+  it is counted. `load.json` records the source of the poll in
+  `settle_source` (`metrics` or `sql`).
+
+A run whose background work does not stop in 15 minutes gets the status
+`settle_incomplete`, because its query times were measured while sealing still
+ran.
 
 ## Compare only runs on the same CPU model
 
