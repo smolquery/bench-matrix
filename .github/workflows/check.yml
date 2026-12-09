@@ -27,3 +27,6 @@ jobs:
           go test ./...
           go build -o bin/bench ./cmd/bench
           go build -o bin/metrics ./cmd/metrics
+
+      - name: Test the daily skip rule
+        run: scripts/benched_test.sh
