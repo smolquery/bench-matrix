@@ -149,6 +149,8 @@ func findProblems(runs []*benchRun) []string {
 				problems = append(problems, fmt.Sprintf("%s: %s has no load result", r.dir, name))
 			} else if !l.AfterSettle.Exact {
 				problems = append(problems, fmt.Sprintf("%s: %s does not hold the exact samples", r.dir, name))
+			} else if l.SettleLimitPassed {
+				problems = append(problems, fmt.Sprintf("%s: %s did not stop its background work in %.0f s (%d left)", r.dir, name, l.SettleSeconds, l.SettleLeft))
 			}
 			for _, kind := range queryTypes {
 				for _, workers := range []int{1, 4} {
