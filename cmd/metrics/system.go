@@ -18,10 +18,14 @@ import (
 const (
 	apiKey         = "bench"
 	internalSecret = "bench-internal"
-	settlePoll     = time.Second
 	quietPolls     = 3
 	unsealedGauge  = "smolquery_buffer_unsealed_entries"
+	flushTries     = 3
+	flushTimeout   = 90 * time.Second
+	tablePath      = "/v1/datasets/metrics/tables/samples"
 )
+
+var settlePoll = time.Second
 
 type system struct {
 	name    string
@@ -282,33 +286,180 @@ func gauge(values map[string]float64, name string) (int64, bool) {
 	return int64(sum), found
 }
 
-func (s *system) settle(since time.Time, limit time.Duration) (left int64, seconds float64, source string) {
-	if s.name == "victoriametrics" {
-		if status, _, err := s.get(s.edge + "/internal/force_flush"); err != nil || status/100 != 2 {
-			log.Printf("settle: force flush: HTTP %d %v", status, err)
+type flushAnswer struct {
+	Status  int             `json:"status"`
+	Seconds float64         `json:"s"`
+	Answer  json.RawMessage `json:"answer,omitempty"`
+	Error   string          `json:"error,omitempty"`
+}
+
+type settleResult struct {
+	Left           int64
+	Seconds        float64
+	SettledSeconds float64
+	Source         string
+	Flush          *flushAnswer
+	Last           json.RawMessage
+}
+
+type backgroundAnswer struct {
+	Settled bool `json:"settled"`
+	Buffer  struct {
+		UnsealedEntries int64 `json:"unsealedEntries"`
+		HeldEntries     int64 `json:"heldEntries"`
+	} `json:"buffer"`
+	Compaction struct {
+		LastChangeAt *int64 `json:"lastChangeAt"`
+		Nodes        []struct {
+			Status   string `json:"status"`
+			WorkLeft bool   `json:"workLeft"`
+		} `json:"nodes"`
+	} `json:"compaction"`
+}
+
+// settle forces a flush where the system has one, then waits until the
+// background work stops or the limit passes. smolquery images with the
+// background route say themselves when the table has settled. Older images
+// fall back to the busy poll. The probe of the route chooses the path.
+func (s *system) settle(since time.Time, limit time.Duration) settleResult {
+	switch {
+	case s.name == "victoriametrics":
+		r := settleResult{Flush: s.flush(http.MethodGet, s.edge+"/internal/force_flush", nil)}
+		return s.settlePolled(since, limit, r)
+	case s.hasBackground():
+		r := settleResult{Source: "background", Flush: s.flush(http.MethodPost, s.api+tablePath+"/flush",
+			map[string]any{"timeoutMs": flushTimeout.Milliseconds()})}
+		return s.settleBackground(since, limit, r)
+	default:
+		return s.settlePolled(since, limit, settleResult{})
+	}
+}
+
+func (s *system) hasBackground() bool {
+	status, _, err := s.get(s.api + tablePath + "/background")
+	if err != nil {
+		log.Printf("settle: background probe: %v", err)
+	}
+	return err != nil || status != http.StatusNotFound
+}
+
+func (s *system) flush(method, target string, body any) *flushAnswer {
+	var encoded []byte
+	if body != nil {
+		var err error
+		if encoded, err = json.Marshal(body); err != nil {
+			return &flushAnswer{Error: err.Error()}
 		}
 	}
+	start := time.Now()
+	out := &flushAnswer{}
+	for range flushTries {
+		req, err := http.NewRequest(method, target, bytes.NewReader(encoded))
+		if err != nil {
+			out.Error = err.Error()
+			break
+		}
+		if body != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		status, _, raw, err := s.send(req)
+		*out = flushAnswer{Status: status}
+		switch {
+		case err != nil:
+			out.Error = err.Error()
+		case json.Valid(raw):
+			out.Answer = raw
+		case len(raw) > 0:
+			out.Error = truncate(string(raw), 300)
+		}
+		if err != nil || status != http.StatusServiceUnavailable {
+			break
+		}
+		time.Sleep(settlePoll)
+	}
+	out.Seconds = time.Since(start).Seconds()
+	if out.Error != "" || out.Status/100 != 2 {
+		log.Printf("settle: flush: HTTP %d %s %s", out.Status, out.Error, truncate(string(out.Answer), 300))
+	}
+	return out
+}
+
+// settleBackground polls the background route until it says settled. The
+// settle time is the last seal or compaction commit after the last write,
+// because settled turns true only after one more compaction pass finds
+// nothing to do, which can be one compaction interval later.
+func (s *system) settleBackground(since time.Time, limit time.Duration, r settleResult) settleResult {
+	r.Left = -1
+	for time.Since(since) < limit {
+		status, raw, err := s.get(s.api + tablePath + "/background")
+		var a backgroundAnswer
+		if err == nil && status != http.StatusOK {
+			err = fmt.Errorf("HTTP %d: %s", status, truncate(string(raw), 300))
+		}
+		if err == nil {
+			err = json.Unmarshal(raw, &a)
+		}
+		if err != nil {
+			log.Printf("settle: background: %v", err)
+		} else {
+			r.Last = raw
+			if a.Settled {
+				r.Left = 0
+				r.SettledSeconds = time.Since(since).Seconds()
+				r.Seconds = r.SettledSeconds
+				if a.Compaction.LastChangeAt != nil {
+					r.Seconds = max(0, float64(*a.Compaction.LastChangeAt-since.UnixMilli())/1000)
+				}
+				return r
+			}
+			r.Left = backgroundLeft(a)
+		}
+		time.Sleep(settlePoll)
+	}
+	r.Seconds = time.Since(since).Seconds()
+	return r
+}
+
+// backgroundLeft is the unsealed entries, or when the buffer is empty, the
+// storage nodes that have not yet passed over the table with nothing to do.
+func backgroundLeft(a backgroundAnswer) int64 {
+	if n := a.Buffer.UnsealedEntries + a.Buffer.HeldEntries; n > 0 {
+		return n
+	}
+	var nodes int64
+	for _, node := range a.Compaction.Nodes {
+		if node.Status != "ok" || node.WorkLeft {
+			nodes++
+		}
+	}
+	return max(nodes, 1)
+}
+
+func (s *system) settlePolled(since time.Time, limit time.Duration, r settleResult) settleResult {
 	lastBusy := time.Now()
-	left, quiet := int64(-1), 0
+	quiet := 0
+	r.Left = -1
 	for time.Since(since) < limit {
 		n, from, err := s.busy()
 		if from != "" {
-			source = from
+			r.Source = from
 		}
 		if err != nil {
 			log.Printf("settle: %v", err)
 		}
 		if err == nil && n == 0 {
-			left = 0
+			r.Left = 0
 			if quiet++; quiet == quietPolls {
-				return 0, lastBusy.Sub(since).Seconds(), source
+				r.Seconds = lastBusy.Sub(since).Seconds()
+				return r
 			}
 		} else {
-			left, quiet, lastBusy = n, 0, time.Now()
+			r.Left, quiet, lastBusy = n, 0, time.Now()
 		}
 		time.Sleep(settlePoll)
 	}
-	return left, time.Since(since).Seconds(), source
+	r.Seconds = time.Since(since).Seconds()
+	return r
 }
 
 func (s *system) stored() (storage, error) {
