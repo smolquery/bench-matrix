@@ -1,0 +1,10 @@
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6975P-C
+L3 cache:                                480 MiB (1 instance)
+               total        used        free      shared  buff/cache   available
+Mem:           15701        1126       13140          46        1789       14574
+Swap:           3071           0        3071
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   58G   88G  40% /
+7.0.0-1018-aws
+28.0.4

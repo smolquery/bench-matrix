@@ -1,0 +1,61 @@
+{
+  "system": "victoriametrics",
+  "version": "v1.157.0",
+  "started_at": "2026-12-09T23:16:30.608772452Z",
+  "workers": 8,
+  "samples_sent": 8640000,
+  "samples_accepted": 8640000,
+  "statuses": {
+    "204": 864
+  },
+  "retries_busy": 0,
+  "retries_other": 0,
+  "load_s": 3.198232737,
+  "samples_per_s": 2701491.952116179,
+  "client_cpu_s": 0.17563299999999998,
+  "request": {
+    "p50_ms": 20.589,
+    "p90_ms": 44.77180000000003,
+    "p99_ms": 130.67693,
+    "max_ms": 759.792,
+    "n": 864
+  },
+  "new_series_queryable_s": 10.062482022,
+  "marker_queryable_s": 2.844727136,
+  "all_samples_counted_s": 2.875553128,
+  "settle_s": 10.894223442,
+  "settle_left": 0,
+  "settle_source": "metrics",
+  "after_settle": {
+    "samples": 8640000,
+    "exact": true
+  },
+  "storage": {
+    "bytes": 3448565,
+    "files": 5,
+    "detail": {
+      "vm_data_size_bytes{type=\"indexdb/file\"}": 173230,
+      "vm_data_size_bytes{type=\"indexdb/inmemory\"}": 0,
+      "vm_data_size_bytes{type=\"indexdb/metaindex\"}": 152,
+      "vm_data_size_bytes{type=\"storage/big\"}": 0,
+      "vm_data_size_bytes{type=\"storage/inmemory\"}": 0,
+      "vm_data_size_bytes{type=\"storage/metaindex\"}": 280,
+      "vm_data_size_bytes{type=\"storage/small\"}": 3274903
+    }
+  },
+  "bytes_per_sample": 0.3991394675925926,
+  "usage": {
+    "peak_anon_bytes": {
+      "victoriametrics": 351043584
+    },
+    "peak_anon_sum_bytes": 351043584,
+    "cpu_seconds": {
+      "victoriametrics": 12.764248
+    },
+    "oom_kills": 0
+  },
+  "load_server_cpu_s": 11.886593000000001,
+  "phases_total": {},
+  "bodies_sha256": "eb8d0291b482daa60453bb85c0ba0d1ac32e8f407e791dfdd1948a56477479ff",
+  "settle_limit_passed": false
+}

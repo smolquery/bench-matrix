@@ -1,0 +1,72 @@
+{
+  "samples": 8640000,
+  "bodies": 864,
+  "bytes_encoded": 198759899,
+  "bytes_decoded": 2142547200,
+  "sha256": "eb8d0291b482daa60453bb85c0ba0d1ac32e8f407e791dfdd1948a56477479ff",
+  "first_ms": 1767225600000,
+  "last_ms": 1767311990000,
+  "totals_by_name": {
+    "cpu_usage_guest": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 43426376,
+      "max": 100
+    },
+    "cpu_usage_guest_nice": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 40043472,
+      "max": 100
+    },
+    "cpu_usage_idle": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 41821029,
+      "max": 100
+    },
+    "cpu_usage_iowait": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 43121401,
+      "max": 100
+    },
+    "cpu_usage_irq": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 42821634,
+      "max": 100
+    },
+    "cpu_usage_nice": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 42545295,
+      "max": 100
+    },
+    "cpu_usage_softirq": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 42076413,
+      "max": 100
+    },
+    "cpu_usage_steal": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 40119492,
+      "max": 100
+    },
+    "cpu_usage_system": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 42177824,
+      "max": 100
+    },
+    "cpu_usage_user": {
+      "samples": 864000,
+      "series": 100,
+      "sum": 41721383,
+      "max": 100
+    }
+  },
+  "samples_in_body": 10000
+}

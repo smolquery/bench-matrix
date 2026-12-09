@@ -1,0 +1,123 @@
+{
+  "cpu-max-all-1": {
+    "type": "cpu-max-all-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "cpu-max-all-8": {
+    "type": "cpu-max-all-8",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "double-groupby-1": {
+    "type": "double-groupby-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "double-groupby-5": {
+    "type": "double-groupby-5",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "double-groupby-all": {
+    "type": "double-groupby-all",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-1-1-1": {
+    "type": "single-groupby-1-1-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-1-1-12": {
+    "type": "single-groupby-1-1-12",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-1-8-1": {
+    "type": "single-groupby-1-8-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-5-1-1": {
+    "type": "single-groupby-5-1-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-5-1-12": {
+    "type": "single-groupby-5-1-12",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  },
+  "single-groupby-5-8-1": {
+    "type": "single-groupby-5-8-1",
+    "queries": 20,
+    "right_against_raw_data": {
+      "smolquery": 20,
+      "victoriametrics": 20
+    },
+    "systems_agree": 20,
+    "systems_identical": 20,
+    "max_rel_diff": 0
+  }
+}

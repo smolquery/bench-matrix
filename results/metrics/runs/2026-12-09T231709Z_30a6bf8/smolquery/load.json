@@ -1,0 +1,85 @@
+{
+  "system": "smolquery",
+  "version": "ghcr.io/smolquery/smolquery:sha-30a6bf86b410c324c5c2740e697fd766b20e1626",
+  "started_at": "2026-12-09T22:57:58.384368527Z",
+  "workers": 8,
+  "samples_sent": 8640000,
+  "samples_accepted": 8640000,
+  "statuses": {
+    "204": 864
+  },
+  "retries_busy": 0,
+  "retries_other": 0,
+  "load_s": 77.906109093,
+  "samples_per_s": 110902.72766267978,
+  "client_cpu_s": 0.34992,
+  "request": {
+    "p50_ms": 705.8685,
+    "p90_ms": 931.9674,
+    "p99_ms": 1089.70929,
+    "max_ms": 1217.053,
+    "n": 864
+  },
+  "new_series_queryable_s": 0.119857954,
+  "marker_queryable_s": 0.289035782,
+  "all_samples_counted_s": 1.192072883,
+  "settle_s": 62.315374397,
+  "settle_left": 0,
+  "settle_source": "metrics",
+  "after_settle": {
+    "samples": 8640000,
+    "exact": true
+  },
+  "storage": {
+    "bytes": 19889610,
+    "files": 14,
+    "detail": {
+      "hot_files": 0,
+      "rows": 8640002
+    }
+  },
+  "bytes_per_sample": 2.3020381944444446,
+  "usage": {
+    "peak_anon_bytes": {
+      "postgres": 79761408,
+      "rustfs": 178237440,
+      "smolquery": 1369829376
+    },
+    "peak_anon_sum_bytes": 1562660864,
+    "cpu_seconds": {
+      "postgres": 6.733352,
+      "rustfs": 0.586506,
+      "smolquery": 296.83537199999995
+    },
+    "oom_kills": 0
+  },
+  "load_server_cpu_s": 293.630963,
+  "phases_total": {
+    "smolquery_buffer_commit_bytes_total": 2698003768,
+    "smolquery_buffer_commit_microseconds_total": 310395324,
+    "smolquery_buffer_commit_phase_microseconds_total{phase=\"accumulate\"}": 1354274,
+    "smolquery_buffer_commit_phase_microseconds_total{phase=\"encode\"}": 308135405,
+    "smolquery_buffer_commit_phase_microseconds_total{phase=\"manifest\"}": 2257708,
+    "smolquery_buffer_commit_phase_microseconds_total{phase=\"queue\"}": 138308147,
+    "smolquery_buffer_commit_phase_microseconds_total{phase=\"replicate\"}": 2211,
+    "smolquery_buffer_commits_total{result=\"ok\"}": 864,
+    "smolquery_buffer_flush_trigger_total{reason=\"bytes\"}": 864,
+    "smolquery_buffer_rows_committed_total": 8640000,
+    "smolquery_buffer_unsealed_bytes": 5256446,
+    "smolquery_buffer_unsealed_entries": 96,
+    "smolquery_ingest_inserts_total": 864,
+    "smolquery_ingest_phase_microseconds_total{phase=\"parse\"}": 479,
+    "smolquery_ingest_phase_microseconds_total{phase=\"write\"}": 450583411,
+    "smolquery_ingest_rows_accepted_total": 8640000,
+    "smolquery_seal_attempts_total{result=\"ok\"}": 12,
+    "smolquery_seal_microseconds_total{result=\"ok\"}": 44137207,
+    "smolquery_seal_segment_bytes_total": 17738293,
+    "smolquery_seal_segment_rows_total": 7670001,
+    "smolquery_seal_segments_total{result=\"ok\"}": 768,
+    "smolquery_victoriametrics_request_microseconds_total{kind=\"write\"}": 620682618,
+    "smolquery_victoriametrics_requests_total{class=\"2xx\"}": 864,
+    "smolquery_victoriametrics_samples_total{result=\"written\"}": 8640000
+  },
+  "bodies_sha256": "eb8d0291b482daa60453bb85c0ba0d1ac32e8f407e791dfdd1948a56477479ff",
+  "settle_limit_passed": false
+}

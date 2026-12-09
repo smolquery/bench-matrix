@@ -1,0 +1,12 @@
+{
+  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+  "digest": "ghcr.io/smolquery/smolquery@sha256:8abc5d19d8fb292c0dec6495c0931859f33d8f6023ab19dcc6a12d205a9953a6",
+  "id": "2026-12-09T231709Z_30a6bf8",
+  "image": "ghcr.io/smolquery/smolquery:sha-30a6bf86b410c324c5c2740e697fd766b20e1626",
+  "published_at": "2026-12-09T23:17:09Z",
+  "run_url": "https://github.com/smolquery/bench-matrix/actions/runs/48425474087",
+  "runner": "GitHub Actions 1000002542 (linux/amd64, 4 vCPU)",
+  "sha": "30a6bf86b410c324c5c2740e697fd766b20e1626",
+  "subject": "Bump to 0.33.0",
+  "trigger": "repository_dispatch"
+}
