@@ -1,0 +1,11 @@
+{
+  "digest": "ghcr.io/smolquery/smolquery@sha256:f928f4cee062c611160a27c5e8f862e7c34370a51df71c08e96d8d9b785af721",
+  "id": "2026-12-09T142033Z_38a6d62",
+  "image": "ghcr.io/smolquery/smolquery:sha-38a6d62a0ce6e0bc6daef97017c746d2c8cbe71e",
+  "published_at": "2026-12-09T14:20:33Z",
+  "run_url": "https://github.com/smolquery/bench-matrix/actions/runs/48320002604",
+  "runner": "GitHub Actions 1000002451 (linux/amd64, 4 vCPU, 16 GiB)",
+  "sha": "38a6d62a0ce6e0bc6daef97017c746d2c8cbe71e",
+  "subject": "phoenix_live_view moves to 1.2.16, so hex.audit passes again (T-778)",
+  "trigger": "repository_dispatch"
+}

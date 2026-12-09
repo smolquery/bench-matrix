@@ -1,0 +1,1437 @@
+{
+  "started_at": "2026-12-09T14:15:12Z",
+  "finished_at": "2026-12-09T14:15:25Z",
+  "ref": "hits",
+  "tries": 3,
+  "options": {
+    "timeoutMs": 300000
+  },
+  "summary": {
+    "queries": 43,
+    "passed": 43,
+    "first_sum_s": 5.116543999999999,
+    "hot_sum_s": 4.021542,
+    "hot_geomean_ms": 37.321437221152976
+  },
+  "queries": [
+    {
+      "n": 1,
+      "sql": "SELECT COUNT(*) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 2.56,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.506,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.311,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 2.56,
+      "hot_ms": 1.311,
+      "errors": 0
+    },
+    {
+      "n": 2,
+      "sql": "SELECT COUNT(*) FROM hits WHERE AdvEngineID \u003c\u003e 0;",
+      "tries": [
+        {
+          "wall_ms": 1.45,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.393,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.291,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 1.45,
+      "hot_ms": 1.291,
+      "errors": 0
+    },
+    {
+      "n": 3,
+      "sql": "SELECT SUM(AdvEngineID), COUNT(*), AVG(ResolutionWidth) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 10.559,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 10.264,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 10.314,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 10.559,
+      "hot_ms": 10.264,
+      "errors": 0
+    },
+    {
+      "n": 4,
+      "sql": "SELECT AVG(UserID) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 12.403,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 10.957,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 12.411,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 12.403,
+      "hot_ms": 10.957,
+      "errors": 0
+    },
+    {
+      "n": 5,
+      "sql": "SELECT COUNT(DISTINCT UserID) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 47.746,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 40.709,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 44.372,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 47.746,
+      "hot_ms": 40.709,
+      "errors": 0
+    },
+    {
+      "n": 6,
+      "sql": "SELECT COUNT(DISTINCT SearchPhrase) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 154.297,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 151.889,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 150.106,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 154.297,
+      "hot_ms": 150.106,
+      "errors": 0
+    },
+    {
+      "n": 7,
+      "sql": "SELECT MIN(EventDate), MAX(EventDate) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 4.701,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 3.686,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 3.673,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 4.701,
+      "hot_ms": 3.673,
+      "errors": 0
+    },
+    {
+      "n": 8,
+      "sql": "SELECT AdvEngineID, COUNT(*) FROM hits WHERE AdvEngineID \u003c\u003e 0 GROUP BY AdvEngineID ORDER BY COUNT(*) DESC;",
+      "tries": [
+        {
+          "wall_ms": 7.186,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 7.18,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 7.452,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 7.186,
+      "hot_ms": 7.18,
+      "errors": 0
+    },
+    {
+      "n": 9,
+      "sql": "SELECT RegionID, COUNT(DISTINCT UserID) AS u FROM hits GROUP BY RegionID ORDER BY u DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 77.493,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 76.912,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 76.158,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 77.493,
+      "hot_ms": 76.158,
+      "errors": 0
+    },
+    {
+      "n": 10,
+      "sql": "SELECT RegionID, SUM(AdvEngineID), COUNT(*) AS c, AVG(ResolutionWidth), COUNT(DISTINCT UserID) FROM hits GROUP BY RegionID ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 118.567,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 94.365,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 94.116,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 118.567,
+      "hot_ms": 94.116,
+      "errors": 0
+    },
+    {
+      "n": 11,
+      "sql": "SELECT MobilePhoneModel, COUNT(DISTINCT UserID) AS u FROM hits WHERE MobilePhoneModel \u003c\u003e '' GROUP BY MobilePhoneModel ORDER BY u DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 21.022,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 20.133,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 23.147,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 21.022,
+      "hot_ms": 20.133,
+      "errors": 0
+    },
+    {
+      "n": 12,
+      "sql": "SELECT MobilePhone, MobilePhoneModel, COUNT(DISTINCT UserID) AS u FROM hits WHERE MobilePhoneModel \u003c\u003e '' GROUP BY MobilePhone, MobilePhoneModel ORDER BY u DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 25.246,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 26.579,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 26.3,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 25.246,
+      "hot_ms": 26.3,
+      "errors": 0
+    },
+    {
+      "n": 13,
+      "sql": "SELECT SearchPhrase, COUNT(*) AS c FROM hits WHERE SearchPhrase \u003c\u003e '' GROUP BY SearchPhrase ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 110.671,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 104.044,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 109.819,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 110.671,
+      "hot_ms": 104.044,
+      "errors": 0
+    },
+    {
+      "n": 14,
+      "sql": "SELECT SearchPhrase, COUNT(DISTINCT UserID) AS u FROM hits WHERE SearchPhrase \u003c\u003e '' GROUP BY SearchPhrase ORDER BY u DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 141.866,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 137.449,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 130.962,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 141.866,
+      "hot_ms": 130.962,
+      "errors": 0
+    },
+    {
+      "n": 15,
+      "sql": "SELECT SearchEngineID, SearchPhrase, COUNT(*) AS c FROM hits WHERE SearchPhrase \u003c\u003e '' GROUP BY SearchEngineID, SearchPhrase ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 124.708,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 122.964,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 128.675,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 124.708,
+      "hot_ms": 122.964,
+      "errors": 0
+    },
+    {
+      "n": 16,
+      "sql": "SELECT UserID, COUNT(*) FROM hits GROUP BY UserID ORDER BY COUNT(*) DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 51.037,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 50.412,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 49.386,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 51.037,
+      "hot_ms": 49.386,
+      "errors": 0
+    },
+    {
+      "n": 17,
+      "sql": "SELECT UserID, SearchPhrase, COUNT(*) FROM hits GROUP BY UserID, SearchPhrase ORDER BY COUNT(*) DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 213.066,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 188.605,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 188.634,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 213.066,
+      "hot_ms": 188.605,
+      "errors": 0
+    },
+    {
+      "n": 18,
+      "sql": "SELECT UserID, SearchPhrase, COUNT(*) FROM hits GROUP BY UserID, SearchPhrase LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 9.055,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 7.645,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 8.083,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 9.055,
+      "hot_ms": 7.645,
+      "errors": 0
+    },
+    {
+      "n": 19,
+      "sql": "SELECT UserID, extract(minute FROM EventTime) AS m, SearchPhrase, COUNT(*) FROM hits GROUP BY UserID, m, SearchPhrase ORDER BY COUNT(*) DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 283.471,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 285.873,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 290.678,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 283.471,
+      "hot_ms": 285.873,
+      "errors": 0
+    },
+    {
+      "n": 20,
+      "sql": "SELECT UserID FROM hits WHERE UserID = 435090932899640449;",
+      "tries": [
+        {
+          "wall_ms": 5.34,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.823,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 1.407,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 5.34,
+      "hot_ms": 1.407,
+      "errors": 0
+    },
+    {
+      "n": 21,
+      "sql": "SELECT COUNT(*) FROM hits WHERE URL LIKE '%google%';",
+      "tries": [
+        {
+          "wall_ms": 233.784,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 85.552,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 86.169,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 233.784,
+      "hot_ms": 85.552,
+      "errors": 0
+    },
+    {
+      "n": 22,
+      "sql": "SELECT SearchPhrase, MIN(URL), COUNT(*) AS c FROM hits WHERE URL LIKE '%google%' AND SearchPhrase \u003c\u003e '' GROUP BY SearchPhrase ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 294.133,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 17.359,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 18.027,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 294.133,
+      "hot_ms": 17.359,
+      "errors": 0
+    },
+    {
+      "n": 23,
+      "sql": "SELECT SearchPhrase, MIN(URL), MIN(Title), COUNT(*) AS c, COUNT(DISTINCT UserID) FROM hits WHERE Title LIKE '%Google%' AND URL NOT LIKE '%.google.%' AND SearchPhrase \u003c\u003e '' GROUP BY SearchPhrase ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 607.454,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 267.987,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 278.824,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 607.454,
+      "hot_ms": 267.987,
+      "errors": 0
+    },
+    {
+      "n": 24,
+      "sql": "SELECT * FROM hits WHERE URL LIKE '%google%' ORDER BY EventTime LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 107.824,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 62.953,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 50.482,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 107.824,
+      "hot_ms": 50.482,
+      "errors": 0
+    },
+    {
+      "n": 25,
+      "sql": "SELECT SearchPhrase FROM hits WHERE SearchPhrase \u003c\u003e '' ORDER BY EventTime LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 36.086,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 13.899,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 10.633,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 36.086,
+      "hot_ms": 10.633,
+      "errors": 0
+    },
+    {
+      "n": 26,
+      "sql": "SELECT SearchPhrase FROM hits WHERE SearchPhrase \u003c\u003e '' ORDER BY SearchPhrase LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 60.586,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 60.823,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 62.419,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 60.586,
+      "hot_ms": 60.823,
+      "errors": 0
+    },
+    {
+      "n": 27,
+      "sql": "SELECT SearchPhrase FROM hits WHERE SearchPhrase \u003c\u003e '' ORDER BY EventTime, SearchPhrase LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 38.499,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 16.319,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 11.286,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 38.499,
+      "hot_ms": 11.286,
+      "errors": 0
+    },
+    {
+      "n": 28,
+      "sql": "SELECT CounterID, AVG(length(URL)) AS l, COUNT(*) AS c FROM hits WHERE URL \u003c\u003e '' GROUP BY CounterID HAVING COUNT(*) \u003e 100000 ORDER BY l DESC LIMIT 25;",
+      "tries": [
+        {
+          "wall_ms": 45.85,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 46.813,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 46.574,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 45.85,
+      "hot_ms": 46.574,
+      "errors": 0
+    },
+    {
+      "n": 29,
+      "sql": "SELECT REGEXP_REPLACE(Referer, '^https?://(?:www\\.)?([^/]+)/.*$', '\\1') AS k, AVG(length(Referer)) AS l, COUNT(*) AS c, MIN(Referer) FROM hits WHERE Referer \u003c\u003e '' GROUP BY k HAVING COUNT(*) \u003e 100000 ORDER BY l DESC LIMIT 25;",
+      "tries": [
+        {
+          "wall_ms": 559.705,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 496.933,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 505.401,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 559.705,
+      "hot_ms": 496.933,
+      "errors": 0
+    },
+    {
+      "n": 30,
+      "sql": "SELECT SUM(ResolutionWidth), SUM(ResolutionWidth + 1), SUM(ResolutionWidth + 2), SUM(ResolutionWidth + 3), SUM(ResolutionWidth + 4), SUM(ResolutionWidth + 5), SUM(ResolutionWidth + 6), SUM(ResolutionWidth + 7), SUM(ResolutionWidth + 8), SUM(ResolutionWidth + 9), SUM(ResolutionWidth + 10), SUM(ResolutionWidth + 11), SUM(ResolutionWidth + 12), SUM(ResolutionWidth + 13), SUM(ResolutionWidth + 14), SUM(ResolutionWidth + 15), SUM(ResolutionWidth + 16), SUM(ResolutionWidth + 17), SUM(ResolutionWidth + 18), SUM(ResolutionWidth + 19), SUM(ResolutionWidth + 20), SUM(ResolutionWidth + 21), SUM(ResolutionWidth + 22), SUM(ResolutionWidth + 23), SUM(ResolutionWidth + 24), SUM(ResolutionWidth + 25), SUM(ResolutionWidth + 26), SUM(ResolutionWidth + 27), SUM(ResolutionWidth + 28), SUM(ResolutionWidth + 29), SUM(ResolutionWidth + 30), SUM(ResolutionWidth + 31), SUM(ResolutionWidth + 32), SUM(ResolutionWidth + 33), SUM(ResolutionWidth + 34), SUM(ResolutionWidth + 35), SUM(ResolutionWidth + 36), SUM(ResolutionWidth + 37), SUM(ResolutionWidth + 38), SUM(ResolutionWidth + 39), SUM(ResolutionWidth + 40), SUM(ResolutionWidth + 41), SUM(ResolutionWidth + 42), SUM(ResolutionWidth + 43), SUM(ResolutionWidth + 44), SUM(ResolutionWidth + 45), SUM(ResolutionWidth + 46), SUM(ResolutionWidth + 47), SUM(ResolutionWidth + 48), SUM(ResolutionWidth + 49), SUM(ResolutionWidth + 50), SUM(ResolutionWidth + 51), SUM(ResolutionWidth + 52), SUM(ResolutionWidth + 53), SUM(ResolutionWidth + 54), SUM(ResolutionWidth + 55), SUM(ResolutionWidth + 56), SUM(ResolutionWidth + 57), SUM(ResolutionWidth + 58), SUM(ResolutionWidth + 59), SUM(ResolutionWidth + 60), SUM(ResolutionWidth + 61), SUM(ResolutionWidth + 62), SUM(ResolutionWidth + 63), SUM(ResolutionWidth + 64), SUM(ResolutionWidth + 65), SUM(ResolutionWidth + 66), SUM(ResolutionWidth + 67), SUM(ResolutionWidth + 68), SUM(ResolutionWidth + 69), SUM(ResolutionWidth + 70), SUM(ResolutionWidth + 71), SUM(ResolutionWidth + 72), SUM(ResolutionWidth + 73), SUM(ResolutionWidth + 74), SUM(ResolutionWidth + 75), SUM(ResolutionWidth + 76), SUM(ResolutionWidth + 77), SUM(ResolutionWidth + 78), SUM(ResolutionWidth + 79), SUM(ResolutionWidth + 80), SUM(ResolutionWidth + 81), SUM(ResolutionWidth + 82), SUM(ResolutionWidth + 83), SUM(ResolutionWidth + 84), SUM(ResolutionWidth + 85), SUM(ResolutionWidth + 86), SUM(ResolutionWidth + 87), SUM(ResolutionWidth + 88), SUM(ResolutionWidth + 89) FROM hits;",
+      "tries": [
+        {
+          "wall_ms": 16.237,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 15.171,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 15.168,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 16.237,
+      "hot_ms": 15.168,
+      "errors": 0
+    },
+    {
+      "n": 31,
+      "sql": "SELECT SearchEngineID, ClientIP, COUNT(*) AS c, SUM(IsRefresh), AVG(ResolutionWidth) FROM hits WHERE SearchPhrase \u003c\u003e '' GROUP BY SearchEngineID, ClientIP ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 74.972,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 74.543,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 74.166,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 74.972,
+      "hot_ms": 74.166,
+      "errors": 0
+    },
+    {
+      "n": 32,
+      "sql": "SELECT WatchID, ClientIP, COUNT(*) AS c, SUM(IsRefresh), AVG(ResolutionWidth) FROM hits WHERE SearchPhrase \u003c\u003e '' GROUP BY WatchID, ClientIP ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 97.672,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 78.707,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 78.696,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 97.672,
+      "hot_ms": 78.696,
+      "errors": 0
+    },
+    {
+      "n": 33,
+      "sql": "SELECT WatchID, ClientIP, COUNT(*) AS c, SUM(IsRefresh), AVG(ResolutionWidth) FROM hits GROUP BY WatchID, ClientIP ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 214.996,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 225.622,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 215.105,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 214.996,
+      "hot_ms": 215.105,
+      "errors": 0
+    },
+    {
+      "n": 34,
+      "sql": "SELECT URL, COUNT(*) AS c FROM hits GROUP BY URL ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 487.302,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 487.743,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 464.13,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 487.302,
+      "hot_ms": 464.13,
+      "errors": 0
+    },
+    {
+      "n": 35,
+      "sql": "SELECT 1, URL, COUNT(*) AS c FROM hits GROUP BY 1, URL ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 469.774,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 473.612,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 464.422,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 469.774,
+      "hot_ms": 464.422,
+      "errors": 0
+    },
+    {
+      "n": 36,
+      "sql": "SELECT ClientIP, ClientIP - 1, ClientIP - 2, ClientIP - 3, COUNT(*) AS c FROM hits GROUP BY ClientIP, ClientIP - 1, ClientIP - 2, ClientIP - 3 ORDER BY c DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 50.462,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 53.189,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 61.642,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 50.462,
+      "hot_ms": 53.189,
+      "errors": 0
+    },
+    {
+      "n": 37,
+      "sql": "SELECT URL, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND DontCountHits = 0 AND IsRefresh = 0 AND URL \u003c\u003e '' GROUP BY URL ORDER BY PageViews DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 60.26,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 52.617,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 53.054,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 60.26,
+      "hot_ms": 52.617,
+      "errors": 0
+    },
+    {
+      "n": 38,
+      "sql": "SELECT Title, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND DontCountHits = 0 AND IsRefresh = 0 AND Title \u003c\u003e '' GROUP BY Title ORDER BY PageViews DESC LIMIT 10;",
+      "tries": [
+        {
+          "wall_ms": 28.735,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 32.283,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 33.688,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 28.735,
+      "hot_ms": 32.283,
+      "errors": 0
+    },
+    {
+      "n": 39,
+      "sql": "SELECT URL, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND IsRefresh = 0 AND IsLink \u003c\u003e 0 AND IsDownload = 0 GROUP BY URL ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;",
+      "tries": [
+        {
+          "wall_ms": 34.431,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 34.25,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 34.253,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 34.431,
+      "hot_ms": 34.25,
+      "errors": 0
+    },
+    {
+      "n": 40,
+      "sql": "SELECT TraficSourceID, SearchEngineID, AdvEngineID, CASE WHEN (SearchEngineID = 0 AND AdvEngineID = 0) THEN Referer ELSE '' END AS Src, URL AS Dst, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND IsRefresh = 0 GROUP BY TraficSourceID, SearchEngineID, AdvEngineID, Src, Dst ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;",
+      "tries": [
+        {
+          "wall_ms": 137.488,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 123.082,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 125.273,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 137.488,
+      "hot_ms": 123.082,
+      "errors": 0
+    },
+    {
+      "n": 41,
+      "sql": "SELECT URLHash, EventDate, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND IsRefresh = 0 AND TraficSourceID IN (-1, 6) AND RefererHash = 3594120000172545465 GROUP BY URLHash, EventDate ORDER BY PageViews DESC LIMIT 10 OFFSET 100;",
+      "tries": [
+        {
+          "wall_ms": 14.654,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 14.433,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 14.852,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 14.654,
+      "hot_ms": 14.433,
+      "errors": 0
+    },
+    {
+      "n": 42,
+      "sql": "SELECT WindowClientWidth, WindowClientHeight, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-01' AND EventDate \u003c= '2013-07-31' AND IsRefresh = 0 AND DontCountHits = 0 AND URLHash = 2868770270353813622 GROUP BY WindowClientWidth, WindowClientHeight ORDER BY PageViews DESC LIMIT 10 OFFSET 10000;",
+      "tries": [
+        {
+          "wall_ms": 11.633,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 11.535,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 10.735,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 11.633,
+      "hot_ms": 10.735,
+      "errors": 0
+    },
+    {
+      "n": 43,
+      "sql": "SELECT DATE_TRUNC('minute', EventTime) AS M, COUNT(*) AS PageViews FROM hits WHERE CounterID = 62 AND EventDate \u003e= '2013-07-14' AND EventDate \u003c= '2013-07-15' AND IsRefresh = 0 AND DontCountHits = 0 GROUP BY DATE_TRUNC('minute', EventTime) ORDER BY DATE_TRUNC('minute', EventTime) LIMIT 10 OFFSET 1000;",
+      "tries": [
+        {
+          "wall_ms": 11.563,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 8.64,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        },
+        {
+          "wall_ms": 8.553,
+          "duration_ms": null,
+          "total_rows": null,
+          "file_cache": null,
+          "scatter": null,
+          "status": 200
+        }
+      ],
+      "first_ms": 11.563,
+      "hot_ms": 8.553,
+      "errors": 0
+    }
+  ]
+}
