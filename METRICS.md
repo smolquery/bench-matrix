@@ -119,5 +119,44 @@ bin/metrics report -out out/report.md -verdicts out/verdicts.json out
 ## Results
 
 <!-- metrics-results:start -->
-No run yet.
+### Latest run
+
+[`e1a41af`](https://github.com/smolquery/smolquery/commit/e1a41aff6183be0de30dc25ae8ace560e19e0083) on 2026-12-09: **ok** ([workflow run](https://github.com/smolquery/bench-matrix/actions/runs/48404850985))
+
+CPU: **Intel(R) Xeon(R) 6975P-C**. Changes compare only with runs on this CPU model.
+
+| system | version | status | samples/s | load s | settle s | server CPU s | bytes/sample | answers right | p50 sum ms | change |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| smolquery | [`e1a41af`](https://github.com/smolquery/smolquery/commit/e1a41aff6183be0de30dc25ae8ace560e19e0083) | ok | 114376 | 75.5 | 60.1 | 293.2 | 2.28 | 220/220 | 6035 |  |
+| VictoriaMetrics | v1.157.0 | ok | 2670485 | 3.2 | 10.3 | 13.0 | 0.39 | 220/220 | 44 |  |
+
+The p50 sum adds the p50 of the 11 query types at one worker. It is blank when a type has no valid time.
+
+<details><summary>p50 by query type at one worker, ms, against the last run on the same CPU model</summary>
+
+| query | smolquery | previous | change | VictoriaMetrics | previous | change |
+|---|---:|---:|---:|---:|---:|---:|
+| single-groupby-1-1-1 | 206 |  |  | 0.25 |  |  |
+| single-groupby-1-1-12 | 403 |  |  | 0.37 |  |  |
+| single-groupby-1-8-1 | 195 |  |  | 0.41 |  |  |
+| single-groupby-5-1-1 | 349 |  |  | 0.38 |  |  |
+| single-groupby-5-1-12 | 707 |  |  | 0.91 |  |  |
+| single-groupby-5-8-1 | 354 |  |  | 1.04 |  |  |
+| cpu-max-all-1 | 611 |  |  | 0.51 |  |  |
+| cpu-max-all-8 | 798 |  |  | 1.93 |  |  |
+| double-groupby-1 | 344 |  |  | 2.67 |  |  |
+| double-groupby-5 | 928 |  |  | 12 |  |  |
+| double-groupby-all | 1140 |  |  | 24 |  |  |
+
+</details>
+
+### History by CPU model
+
+GitHub gives runners with different CPU models, and the numbers differ by up to a factor of two between them. Each table holds the runs on one model, latest first. A change compares a run with the run below it in the same table.
+
+#### Intel(R) Xeon(R) 6975P-C
+
+| date | commit | status | smolquery samples/s | smolquery p50 sum ms | change | smallest query p50 ms | largest query p50 ms | VictoriaMetrics samples/s | VictoriaMetrics p50 sum ms |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 2026-12-09 | [`e1a41af`](https://github.com/smolquery/smolquery/commit/e1a41aff6183be0de30dc25ae8ace560e19e0083) | ok | 114376 | 6035 |  | 206 | 1140 | 2670485 | 44 |
 <!-- metrics-results:end -->
