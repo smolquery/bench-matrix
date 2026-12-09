@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
@@ -41,33 +42,36 @@ type totalsCheck struct {
 }
 
 type loadResult struct {
-	System            string             `json:"system"`
-	Version           string             `json:"version"`
-	StartedAt         time.Time          `json:"started_at"`
-	Workers           int                `json:"workers"`
-	SamplesSent       int64              `json:"samples_sent"`
-	SamplesAccepted   int64              `json:"samples_accepted"`
-	Statuses          map[string]int     `json:"statuses"`
-	RetriesBusy       int64              `json:"retries_busy"`
-	RetriesOther      int64              `json:"retries_other"`
-	LoadSeconds       float64            `json:"load_s"`
-	SamplesPerSecond  float64            `json:"samples_per_s"`
-	ClientCPUSeconds  float64            `json:"client_cpu_s"`
-	Request           latencies          `json:"request"`
-	NewSeriesSeconds  float64            `json:"new_series_queryable_s"`
-	MarkerSeconds     float64            `json:"marker_queryable_s"`
-	CountedSeconds    float64            `json:"all_samples_counted_s"`
-	SettleSeconds     float64            `json:"settle_s"`
-	SettleLeft        int64              `json:"settle_left"`
-	SettleSource      string             `json:"settle_source"`
-	AfterSettle       totalsCheck        `json:"after_settle"`
-	Storage           storage            `json:"storage"`
-	BytesPerSample    float64            `json:"bytes_per_sample"`
-	Usage             usage              `json:"usage"`
-	LoadCPUSeconds    float64            `json:"load_server_cpu_s"`
-	Phases            map[string]float64 `json:"phases_total"`
-	BodiesSHA256      string             `json:"bodies_sha256"`
-	SettleLimitPassed bool               `json:"settle_limit_passed"`
+	System               string             `json:"system"`
+	Version              string             `json:"version"`
+	StartedAt            time.Time          `json:"started_at"`
+	Workers              int                `json:"workers"`
+	SamplesSent          int64              `json:"samples_sent"`
+	SamplesAccepted      int64              `json:"samples_accepted"`
+	Statuses             map[string]int     `json:"statuses"`
+	RetriesBusy          int64              `json:"retries_busy"`
+	RetriesOther         int64              `json:"retries_other"`
+	LoadSeconds          float64            `json:"load_s"`
+	SamplesPerSecond     float64            `json:"samples_per_s"`
+	ClientCPUSeconds     float64            `json:"client_cpu_s"`
+	Request              latencies          `json:"request"`
+	NewSeriesSeconds     float64            `json:"new_series_queryable_s"`
+	MarkerSeconds        float64            `json:"marker_queryable_s"`
+	CountedSeconds       float64            `json:"all_samples_counted_s"`
+	SettleSeconds        float64            `json:"settle_s"`
+	SettleLeft           int64              `json:"settle_left"`
+	SettleSource         string             `json:"settle_source"`
+	SettledAnswerSeconds float64            `json:"settled_answer_s,omitempty"`
+	SettleAnswer         json.RawMessage    `json:"settle_answer,omitempty"`
+	Flush                *flushAnswer       `json:"flush,omitempty"`
+	AfterSettle          totalsCheck        `json:"after_settle"`
+	Storage              storage            `json:"storage"`
+	BytesPerSample       float64            `json:"bytes_per_sample"`
+	Usage                usage              `json:"usage"`
+	LoadCPUSeconds       float64            `json:"load_server_cpu_s"`
+	Phases               map[string]float64 `json:"phases_total"`
+	BodiesSHA256         string             `json:"bodies_sha256"`
+	SettleLimitPassed    bool               `json:"settle_limit_passed"`
 }
 
 func percentile(sorted []float64, p float64) float64 {
@@ -140,7 +144,9 @@ func runLoad(args []string) {
 	r.CountedSeconds = waitCounted(s, m, lastAck, time.Minute)
 	log.Printf("load: marker after %.3f s, all samples counted after %.1f s", r.MarkerSeconds, r.CountedSeconds)
 
-	r.SettleLeft, r.SettleSeconds, r.SettleSource = s.settle(lastAck, *settleLimit)
+	settled := s.settle(lastAck, *settleLimit)
+	r.SettleLeft, r.SettleSeconds, r.SettleSource = settled.Left, settled.Seconds, settled.Source
+	r.SettledAnswerSeconds, r.Flush, r.SettleAnswer = settled.SettledSeconds, settled.Flush, settled.Last
 	r.SettleLimitPassed = r.SettleLeft != 0
 	r.Usage = sampler.finish()
 	r.AfterSettle = checkTotals(s, m)
