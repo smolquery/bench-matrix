@@ -107,17 +107,20 @@ query has no `ORDER BY` (Q18). The time formats also differ.
 - **Manually.** Run the `Bench` workflow with an optional `sha` input. The
   `suites` input runs `all`, `clickbench` or `metrics`. A run from a branch
   other than `main` commits no results.
-- **Daily at 06:17 UTC.** The run benches the `main` head if no run for that
-  commit exists. This catches a lost dispatch.
-
+- **Daily at 06:17 UTC.** The run benches the `main` head if no good run (status
+  `ok`) for that commit exists. This catches a lost dispatch and a failed run.
 
 A first job finds the commit and waits for its image. The ClickBench job and
 the metrics job then run in parallel, each on its own runner, so neither one
 changes the numbers of the other. Each suite checks its own history for the
 daily run.
 
-Workflow runs queue one at a time. The ClickBench runner is a GitHub-hosted
-`ubuntu-latest` machine (4 vCPU, 16 GB). Shared runners add noise, so compare trends, not single runs.
+Dispatch and daily runs queue one at a time. GitHub keeps only one pending run
+in a queue, so a newer pending run replaces an older one. Manual runs have a
+queue of their own for each branch, so they cannot replace a pending dispatch.
+
+The ClickBench runner is a GitHub-hosted `ubuntu-latest` machine (4 vCPU,
+16 GB). Shared runners add noise, so compare trends, not single runs.
 
 ## Where the results are
 
