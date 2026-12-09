@@ -55,30 +55,49 @@ After the last write is acknowledged, the harness does these steps in order:
 2. It runs one query that counts all samples, again and again, until the
    count is exact. This gives "one query counts all samples after the last
    write". smolquery usually needs one or two of these queries.
-3. It waits until the background work stops ("settle s"). It reads
-   `/metrics` once each second: `smolquery_buffer_unsealed_entries` for
-   smolquery, and the active merges and in-memory parts for VictoriaMetrics.
-   The background work has stopped after 3 polls in a row that show none.
+3. It forces a flush and waits until the background work stops ("settle s").
+   - **smolquery:** `POST /v1/datasets/metrics/tables/samples/flush` seals
+     what the buffer holds. Then the harness reads
+     `GET /v1/datasets/metrics/tables/samples/background` once each second
+     until it says `settled`. `settled` is true when the buffer holds nothing
+     unsealed, and a compaction pass that began after the last seal or
+     compaction commit found no work. "Settle s" is the time of that last
+     commit after the last write. The pass that confirms it can come up to one
+     compaction interval later (`SMOLQUERY_COMPACT_INTERVAL_MS`, 5 minutes by
+     default).
+   - **VictoriaMetrics:** `/internal/force_flush` writes the in-memory data.
+     Then the harness reads `/metrics` once each second: the active merges
+     and the in-memory parts. The background work has stopped after 3 polls
+     in a row that show none.
 4. It stops the CPU and memory sampler. "Server CPU s" is the CPU of all
-   containers of the system, from before the load to this point.
+   containers of the system, from before the load to this point. For
+   smolquery, this includes the seals and the compaction after the load.
 5. Only then does it run the 80 queries that check the totals and the query
    that reads the storage size. So these checks are not in the CPU or in the
    settle time.
 
-The two systems do not get the same treatment in step 3:
+`load.json` records the flush answer and its time in `flush`, and the source
+of the settle signal in `settle_source`. For smolquery it also records the time
+of the first `settled` answer in `settled_answer_s`, and that answer in
+`settle_answer`.
 
-- **VictoriaMetrics gets a forced flush.** The harness calls
-  `/internal/force_flush` before it polls. smolquery has no flush endpoint
-  yet, so it seals on its own schedule, and its settle time includes that
-  wait. The suite will use the smolquery endpoint when it exists.
-- **The poll can cost smolquery CPU.** A smolquery image without the
-  `smolquery_buffer_unsealed_entries` gauge falls back to a SQL query that
-  reads the hot files, once each second. That query costs smolquery CPU, and
-  it is counted. `load.json` records the source of the poll in
-  `settle_source` (`metrics` or `sql`).
+About step 3:
+
+- **Both systems get a forced flush, and neither gets a forced merge.** The
+  harness does not call the smolquery `POST .../compact` route, because
+  VictoriaMetrics gets no forced merge.
+- **An older smolquery image falls back to a poll.** The harness probes the
+  background route. An image without it answers 404, for example in a manual
+  run of an old commit. Then the harness does not flush, and it polls the
+  `smolquery_buffer_unsealed_entries` gauge on `/metrics` as for
+  VictoriaMetrics (`settle_source` `metrics`). That signal does not include
+  the compaction, so its settle time and CPU are lower than with the
+  background route, and the two do not compare. An image without the gauge
+  falls back to a SQL query that reads the hot files once each second
+  (`settle_source` `sql`). That query costs smolquery CPU, and it is counted.
 
 A run whose background work does not stop in 15 minutes gets the status
-`settle_incomplete`, because its query times were measured while sealing still
+`settle_incomplete`, because its query times were measured while background work still
 ran.
 
 ## Compare only runs on the same CPU model

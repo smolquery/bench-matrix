@@ -9,8 +9,9 @@ in git.
 
 The same runs also bench the VictoriaMetrics edge of smolquery against
 VictoriaMetrics on a metrics workload, in a separate job on its own runner.
-`METRICS.md` describes that suite and holds its results. This file describes
-the ClickBench suite.
+In that suite both systems get a forced flush after the load, and neither gets
+a forced merge. `METRICS.md` describes that suite, says how each system
+settles, and holds the results. This file describes the ClickBench suite.
 
 ## What runs
 
