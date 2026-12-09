@@ -1,0 +1,32 @@
+name: bench-metrics
+
+services:
+  smolquery:
+    environment:
+      SMOLQUERY_ROLES: api,ingest,buffer,storage,query,victoriametrics
+      SMOLQUERY_INTERNAL_SECRET: bench-internal
+      SMOLQUERY_VICTORIAMETRICS_IP: 0.0.0.0
+      SMOLQUERY_VICTORIAMETRICS_PORT: "8428"
+      SMOLQUERY_METRICS_IP: 0.0.0.0
+      SMOLQUERY_METRICS_PORT: "4003"
+      SMOLQUERY_JOB_MEMORY_LIMIT: 2GB
+      SMOLQUERY_INSERT_MAX_NDJSON_BYTES: "8000000"
+      SMOLQUERY_FLUSH_MAX_BYTES: "2000000"
+      SMOLQUERY_MAX_BUFFERED_BYTES: "64000000"
+    ports:
+      - "127.0.0.1:8428:8428"
+      - "127.0.0.1:4003:4003"
+
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    mem_limit: ${SMOLQUERY_MEM_LIMIT:-12g}
+    command:
+      - -storageDataPath=/victoria-metrics-data
+      - -retentionPeriod=100y
+    ports:
+      - "127.0.0.1:8429:8428"
+    volumes:
+      - victoriametrics-data:/victoria-metrics-data
+
+volumes:
+  victoriametrics-data:
