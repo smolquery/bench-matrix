@@ -16,11 +16,10 @@ on:
   schedule:
     - cron: "17 6 * * *"
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: bench
+  group: ${{ github.event_name == 'workflow_dispatch' && format('bench-manual-{0}', github.ref) || 'bench' }}
   cancel-in-progress: false
 
 env:
@@ -31,6 +30,8 @@ jobs:
   target:
     name: Commit and image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 40
     outputs:
       sha: ${{ steps.target.outputs.sha }}
@@ -55,7 +56,7 @@ jobs:
           subject=$(gh api "repos/smolquery/smolquery/commits/$sha" --jq '.commit.message | split("\n")[0]')
           wanted() {
             case "$SUITES" in all|"$1") ;; *) echo false; return ;; esac
-            if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"sha\":\"$sha\"" "$2" 2>/dev/null; then
+            if [ "$GITHUB_EVENT_NAME" = schedule ] && scripts/benched.sh "$2" "$sha"; then
               echo false
             else
               echo true
@@ -99,6 +100,8 @@ jobs:
     needs: target
     if: needs.target.outputs.clickbench == 'true' && needs.target.outputs.image != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 120
     env:
       SHA: ${{ needs.target.outputs.sha }}
@@ -106,6 +109,8 @@ jobs:
       SMOLQUERY_IMAGE: ${{ needs.target.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
@@ -147,7 +152,9 @@ jobs:
           retention-days: 30
 
       - name: Publish the results
-        if: always()
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$SMOLQUERY_IMAGE" 2>/dev/null || true)
           bin/bench publish -run out -sha "$SHA" -subject "$SUBJECT" -image "$SMOLQUERY_IMAGE" -digest "$digest" -trigger "$GITHUB_EVENT_NAME"
@@ -158,6 +165,9 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
           git add results README.md
           git commit -m "Bench smolquery ${SHA:0:7}: $SUBJECT"
           for attempt in 1 2 3; do
@@ -177,6 +187,8 @@ jobs:
     needs: target
     if: needs.target.outputs.metrics == 'true' && needs.target.outputs.image != ''
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     timeout-minutes: 60
     env:
       SHA: ${{ needs.target.outputs.sha }}
@@ -184,6 +196,8 @@ jobs:
       SMOLQUERY_IMAGE: ${{ needs.target.outputs.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
@@ -215,14 +229,14 @@ jobs:
 
       - name: Bench VictoriaMetrics
         id: victoriametrics
-        if: always() && steps.data.outcome == 'success'
+        if: ${{ !cancelled() && steps.data.outcome == 'success' }}
         timeout-minutes: 6
         continue-on-error: true
         run: scripts/metrics.sh victoriametrics
 
       - name: Compare and report
         id: report
-        if: always() && steps.data.outcome == 'success'
+        if: ${{ !cancelled() && steps.data.outcome == 'success' }}
         continue-on-error: true
         run: |
           code=0
@@ -238,8 +252,10 @@ jobs:
           retention-days: 30
 
       - name: Publish the results
-        if: always() && steps.data.outcome == 'success'
+        if: ${{ !cancelled() && steps.data.outcome == 'success' }}
         timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$SMOLQUERY_IMAGE" 2>/dev/null || true)
           bin/metrics publish -run out -sha "$SHA" -subject "$SUBJECT" -image "$SMOLQUERY_IMAGE" -digest "$digest" -trigger "$GITHUB_EVENT_NAME"
@@ -251,6 +267,9 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
           git add results/metrics METRICS.md
           git commit -m "Bench metrics, smolquery ${SHA:0:7}: $SUBJECT"
           for attempt in 1 2 3; do
